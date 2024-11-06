@@ -16,4 +16,6 @@ NeuroProcessor Userspace
 # Temp Documentation
 - connections to userspace pulled from https://github.com/efabless/caravel/blob/main/verilog/rtl/__user_project_wrapper.v
 
+-Wishbone B4 https://cdn.opencores.org/downloads/wbspec_b4.pdf
+
 

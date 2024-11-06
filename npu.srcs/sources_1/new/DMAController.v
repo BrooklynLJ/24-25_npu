@@ -14,8 +14,24 @@ module DMAController(
     output [31:0] wbs_dat_o,
     
     
+    //User Space WB (Controller)
+        //USING DEFS BASED ON OPENCORES WHITE PAPER, MAY BE UPDATED LATER
+   output [31:0] ADR_O,
+   input  [31:0] DAT_I,
+   output [31:0] DAT_O,
+   output WE_O,
+   output [31:0] SEL_O, //check this width
+   output STB_O,
+   input ACK_I,
+   output CYN_O,
+   //for us to define as part of wb
+   output TAGN_O,
+   input TAGN_I,
+   //SYSCON?
+   input RST_I,
+   input CLK_I
+    
     
 
-    inout[31:0] wishboneInterconnect
     );
 endmodule

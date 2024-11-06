@@ -82,34 +82,144 @@ module TopLevel #(
 );
 
 
-
-wire[31:0] internal_wishbone;
+   wire US_WB_CLK;
+   wire US_WB_RST;
+   wire [31:0] US_WB_ADR;
+   wire [31:0] US_WB_DAT_I;
+   wire [31:0] US_WB_DAT_O;
+   wire US_WB_WE;
+   wire [31:0] US_WB_SEL; //check width
+   wire US_WB_STB;
+   wire US_WB_ACK;
+   wire US_WB_CYN;
+   wire US_WB_TAGN_O;
+   wire US_WB_TAGN_I;
+   
+   
 
 
 
 //Internal Module Defs
-DMAController DMA(.Clock(user_clock2), .wishboneInterconnect(internal_wishbone),
+
+
+UserSpaceWBSYSCON SYSCON(
+    .Reset(US_WB_RST),
+    .Clock(US_WB_CLK)
+);
+
+
+
+
+
+DMAController DMA(.Clock(user_clock2),
+
+//Management Space WB
 .wb_clk_i(wb_clk_i), .wb_rst_i(wb_rst_i), .wbs_stb_i(wbs_stb_i), .wbs_cyc_i(wbs_cyc_i), 
 .wbs_we_i(wbs_we_i), .wbs_dat_i(wbs_dat_i), .wbs_adr_i(wbs_adr_i), .wbs_ack_o(wbs_ack_o),
-.wbs_dat_o(wbs_dat_o), .wbs_sel_i(wbs_sel_i));
+.wbs_dat_o(wbs_dat_o), .wbs_sel_i(wbs_sel_i),
+
+//User Space WB
+   .ADR_O(US_WB_ADR),
+   .DAT_I(US_WB_DAT_I),
+   .DAT_O(US_WB_DAT_O),
+   .WE_O(US_WB_WE),
+   .SEL_O(US_WB_SEL),
+   .STB_O(US_WB_STB),
+   .ACK_I(US_WB_ACK),
+   .CYN_O(US_WB_CYN),
+   .TAGN_O(US_WB_TAGN_O),
+   .TAGN_I(US_WB_TAGN_I),
+   .RST_I(US_WB_RST),
+   .CLK_I(US_WB_CLK)
+);
 
 
-MainMemory Mem(.Clock(user_clock2), .wishboneInterconnect(internal_wishbone), 
+MainMemory Mem(.Clock(user_clock2), 
+
+//Management Space WB
 .wb_clk_i(wb_clk_i), .wb_rst_i(wb_rst_i), .wbs_stb_i(wbs_stb_i), .wbs_cyc_i(wbs_cyc_i), 
 .wbs_we_i(wbs_we_i), .wbs_dat_i(wbs_dat_i), .wbs_adr_i(wbs_adr_i), .wbs_ack_o(wbs_ack_o),
-.wbs_dat_o(wbs_dat_o), .wbs_sel_i(wbs_sel_i));
+.wbs_dat_o(wbs_dat_o), .wbs_sel_i(wbs_sel_i),
 
 
-SDInterface SD(.Clock(user_clock2), .wishboneInterconnect(internal_wishbone), .irq(user_irq[0]));
+//User Space WB
+    .ADR_I(US_WB_ADR),
+    .DAT_I(US_WB_DAT_O),
+    .DAT_O(US_WB_DAT_I),
+    .WE_I(US_WB_WE),
+    .SEL_I(US_WB_SEL),
+    .STB_I(US_WB_STB),
+    .ACK_O(US_WB_ACK),
+    .CYC_I(US_WB_CYN),
+    .TAGN_O(US_WB_TAGN_I),
+    .TAGN_I(US_WB_TAGN_O),
+   .RST_I(US_WB_RST),
+   .CLK_I(US_WB_CLK)
+);
 
 
-SynapticModule SynMod(.Clock(user_clock2), .wishboneInterconnect(internal_wishbone), .irq(user_irq[1]));
+SDInterface SD(.Clock(user_clock2), .irq(user_irq[0]),
 
 
-LUT LUTAccel(.Clock(user_clock2), .wishboneInterconnect(internal_wishbone), 
+//User Space WB
+    .ADR_I(US_WB_ADR),
+    .DAT_I(US_WB_DAT_O),
+    .DAT_O(US_WB_DAT_I),
+    .WE_I(US_WB_WE),
+    .SEL_I(US_WB_SEL),
+    .STB_I(US_WB_STB),
+    .ACK_O(US_WB_ACK),
+    .CYC_I(US_WB_CYN),
+    .TAGN_O(US_WB_TAGN_I),
+    .TAGN_I(US_WB_TAGN_O),
+   .RST_I(US_WB_RST),
+   .CLK_I(US_WB_CLK)
+);
+
+
+SynapticModule SynMod(.Clock(user_clock2),  .irq(user_irq[1]),
+
+
+
+//User Space WB
+    .ADR_I(US_WB_ADR),
+    .DAT_I(US_WB_DAT_O),
+    .DAT_O(US_WB_DAT_I),
+    .WE_I(US_WB_WE),
+    .SEL_I(US_WB_SEL),
+    .STB_I(US_WB_STB),
+    .ACK_O(US_WB_ACK),
+    .CYC_I(US_WB_CYN),
+    .TAGN_O(US_WB_TAGN_I),
+    .TAGN_I(US_WB_TAGN_O),
+   .RST_I(US_WB_RST),
+   .CLK_I(US_WB_CLK)
+);
+
+
+LUT LUTAccel(.Clock(user_clock2),
+
+//Management Space WB
 .wb_clk_i(wb_clk_i), .wb_rst_i(wb_rst_i), .wbs_stb_i(wbs_stb_i), .wbs_cyc_i(wbs_cyc_i), 
 .wbs_we_i(wbs_we_i), .wbs_dat_i(wbs_dat_i), .wbs_adr_i(wbs_adr_i), .wbs_ack_o(wbs_ack_o),
-.wbs_dat_o(wbs_dat_o), .wbs_sel_i(wbs_sel_i));
+.wbs_dat_o(wbs_dat_o), .wbs_sel_i(wbs_sel_i),
+
+
+
+//User Space WB
+    .ADR_I(US_WB_ADR),
+    .DAT_I(US_WB_DAT_O),
+    .DAT_O(US_WB_DAT_I),
+    .WE_I(US_WB_WE),
+    .SEL_I(US_WB_SEL),
+    .STB_I(US_WB_STB),
+    .ACK_O(US_WB_ACK),
+    .CYC_I(US_WB_CYN),
+    .TAGN_O(US_WB_TAGN_I),
+    .TAGN_I(US_WB_TAGN_O),
+   .RST_I(US_WB_RST),
+   .CLK_I(US_WB_CLK)
+);
 
 
 
