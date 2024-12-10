@@ -34,9 +34,6 @@ module WishboneDevice(
     
 );
 
-    // Simulated memory (256 32-bit words), replace w/ ip? zipcpu does this
-    reg [31:0] memory [0:255];  
-
     // Internal registers for read and write operations
     reg [31:0] read_data_reg;   // Register for read data
     reg [31:0] write_data_reg;  // Register for write data
