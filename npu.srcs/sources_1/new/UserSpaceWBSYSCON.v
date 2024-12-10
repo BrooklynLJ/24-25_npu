@@ -21,7 +21,8 @@
 
 
 module UserSpaceWBSYSCON(
+    input CLK_IN,
     output Reset,
-    output Clock
+    output WB_CLK
     );
 endmodule

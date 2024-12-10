@@ -103,8 +103,9 @@ module TopLevel #(
 
 
 UserSpaceWBSYSCON SYSCON(
+    .CLK_IN(user_clock2),
     .Reset(US_WB_RST),
-    .Clock(US_WB_CLK)
+    .WB_CLK(US_WB_CLK)
 );
 
 
