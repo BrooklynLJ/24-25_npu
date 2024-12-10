@@ -8,7 +8,9 @@
 // Module Name: WishboneDevice
 // Project Name: NPU
 // Description: Default handler for B4 wb communication, to be used with all
-//              modules in userspace 
+//              modules in userspace. Currently the device must understand what
+//              is being requested and handle much of the data itself, as this
+//              only handles the protocol.
 //////////////////////////////////////////////////////////////////////////////////
 
 
@@ -88,15 +90,8 @@ module WishboneDevice(
 
     // Output assignments
     always @(posedge wb_clk_i) begin
-        wbs_ack_o <= ack_reg;       // Acknowledge signal to the master
-        wbs_dat_o <= read_data_reg; // Read data to the master
-        // Already only acks once prehiperal is ready
-//        if(ready_reg) begin
-//            wbs_ack_o <= ack_reg;       // Acknowledge signal to the master
-//            wbs_dat_o <= read_data_reg; // Read data to the master
-//        end else begin
-            
-//        end
+        wbs_ack_o <= ack_reg;
+        wbs_dat_o <= read_data_reg;
     end
 
 endmodule
