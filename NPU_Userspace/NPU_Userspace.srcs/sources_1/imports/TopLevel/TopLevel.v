@@ -78,7 +78,10 @@ module TopLevel #(
     input wire user_clock2,
 
     // User maskable interrupt signals
-    output wire [2:0] user_irq
+    output wire [2:0] user_irq,
+    
+    input wire sd_miso_i, sd_card_detect_i, sd_bus_grant_i, // whether or not we can use the SPI port
+    input wire [31:0] usr_dma_ints_i    //DMA interrupts
 );
 
 //Assign Address Space
@@ -88,15 +91,6 @@ localparam [7:0] ADDR_MEMORY = 8'h30,
                  ADDR_LUT = 8'h50,
                  ADDR_SD = 8'h60,
                  ADDR_SYNAPTIC = 8'h70;
-
-//Assign Strobes for Wishbone
-//Management Strobes (B3, from CORE)
-wire memory_stb = (wbs_stb_i)&&(wbs_adr_i[31:24]==ADDR_MEMORY);
-wire dma_stb = (wbs_stb_i)&&(wbs_adr_i[31:24]==ADDR_DMA);
-wire lut_stb = (wbs_stb_i)&&(wbs_adr_i[31:24]==ADDR_LUT);
-//Userspace Strobes (B4, from DMA)
-wire sd_stb = (usr_wb_stb)&&(wbs_adr_i[31:24]==ADDR_SD);
-wire synaptic_stb = (usr_wb_stb)&&(wbs_adr_i[31:24]==ADDR_SYNAPTIC);
 
 //Userspace Wishbone wires (B4 wishbone, DMA controlled)
    wire usr_wb_clk = wb_clk_i; //same clock for now
@@ -111,17 +105,26 @@ wire synaptic_stb = (usr_wb_stb)&&(wbs_adr_i[31:24]==ADDR_SYNAPTIC);
    wire [31:0] usr_wb_dat_mo;
    wire [3:0] usr_wb_sel;
    wire usr_wb_err;
+   assign usr_wb_adr[1:0] = 2'b00;
    
    //DMA interrupts
-   wire usr_dma_ints_i;
    wire usr_dma_int_o;
    
    //SD wires
     wire sd_cs_n_o, sd_sck_o, sd_mosi_o;
-    wire sd_miso_i, sd_card_detect_i;
+    //wire sd_miso_i, sd_card_detect_i;
     wire sd_int_o;
-	wire sd_bus_grant_i; // whether or not we can use the SPI port
+	//wire sd_bus_grant_i; // whether or not we can use the SPI port
 	wire [31:0] sd_debug_o; // wires for debugging sd
+	
+	//Assign Strobes for Wishbone
+    //Management Strobes (B3, from CORE)
+    wire dma_stb = (wbs_stb_i)&&(wbs_adr_i[31:24]==ADDR_DMA);
+    wire lut_stb = (wbs_stb_i)&&(wbs_adr_i[31:24]==ADDR_LUT);
+    //Userspace Strobes (B4, from DMA)
+    wire memory_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_MEMORY);
+    wire sd_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_SD);
+    wire synaptic_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_SYNAPTIC);
     
 
 
@@ -139,14 +142,14 @@ zipdma DMA(
 
 //Management Space WB (B3 peripheral)
 .i_clk(wb_clk_i), .i_reset(wb_rst_i), .i_swb_cyc(wbs_cyc_i), .i_swb_stb(dma_stb), 
-.i_swb_we(wbs_we_i), .i_swb_addr(wbs_adr_i[4:3]), .i_swb_data(wbs_dat_i), .i_swb_sel(wbs_sel_i), 
+.i_swb_we(wbs_we_i), .i_swb_addr(wbs_adr_i[3:2]), .i_swb_data(wbs_dat_i), .i_swb_sel(wbs_sel_i), 
 .o_swb_ack(wbs_ack_o), .o_swb_data(wbs_dat_o),
 
 //User Space WB (B4 Controller)
    .o_mwb_cyc(usr_wb_cyc),
    .o_mwb_stb(usr_wb_stb),
    .o_mwb_we(usr_wb_we),
-   .o_mwb_addr(usr_wb_adr),
+   .o_mwb_addr(usr_wb_adr[31:2]),
    .o_mwb_data(usr_wb_dat_mo),
    .o_mwb_sel(usr_wb_sel),
    .i_mwb_stall(usr_wb_stall),
@@ -158,26 +161,18 @@ zipdma DMA(
 );
 
 
-MainMemory Mem(.Clock(user_clock2), 
-
-//Management Space WB
-.wb_clk_i(wb_clk_i), .wb_rst_i(wb_rst_i), .wbs_stb_i(wbs_stb_i), .wbs_cyc_i(wbs_cyc_i), 
-.wbs_we_i(wbs_we_i), .wbs_dat_i(wbs_dat_i), .wbs_adr_i(wbs_adr_i), .wbs_ack_o(wbs_ack_o),
-.wbs_dat_o(wbs_dat_o), .wbs_sel_i(wbs_sel_i),
-
-
-//User Space WB
-    .ADR_I(usr_wb_adr),
-    .DAT_I(usr_wb_dat_mo),
-    .DAT_O(usr_wb_dat_mi),
-    .WE_I(usr_wb_we),
-    .SEL_I(usr_wb_sel),
-    .STB_I(usr_wb_stb),
-    .ACK_O(usr_wb_ack),
-    .CYC_I(usr_wb_cyc),
-   .RST_I(usr_wb_rst),
-   .CLK_I(usr_wb_clk)
+MainMemory Mem(
+usr_wb_rst, usr_wb_clk, usr_wb_we, memory_stb,
+usr_wb_adr[9:2],
+usr_wb_dat_mo,
+usr_wb_dat_mi,
+usr_wb_ack
 );
+
+wire sd_ack;
+wire [31:0] sd_data;
+assign usr_wb_ack = sd_ack ? sd_ack : 1'bz;
+assign usr_wb_dat_mi = sd_stb ? sd_data : 32'hz;
 
 
 sdspi SD(
@@ -192,8 +187,8 @@ sdspi SD(
    .i_wb_data(usr_wb_dat_mo),
    .i_wb_sel(usr_wb_sel),
    .o_wb_stall(usr_wb_stall),
-   .o_wb_ack(usr_wb_ack),
-   .o_wb_data(usr_wb_dat_mi),
+   .o_wb_ack(sd_ack),
+   .o_wb_data(sd_data),
    
 //SD etc
     .o_cs_n(sd_cs_n_o),

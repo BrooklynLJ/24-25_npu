@@ -1,41 +1,64 @@
 `timescale 1ns / 1ps
+//////////////////////////////////////////////////////////////////////////////////
+// Company: Team 8
+// Engineer: Josh Schrock
+// 
+// Create Date: 11/04/2024 05:57:36 PM
+// Module Name: Memory_Unit
+// Description: Stores 32 values
+//
+// 
+//////////////////////////////////////////////////////////////////////////////////
 
 
-module MainMemory#(parameter DataWidth=7, MemorySize=100, AddressBits=7)
-(
-    input Reset, Clock, WriteOrRead,
-    
-    
-    //Management Space WB
-    input wb_clk_i,
-    input wb_rst_i,
-    input wbs_stb_i,
-    input wbs_cyc_i,
-    input wbs_we_i,
-    input [3:0] wbs_sel_i,
-    input [31:0] wbs_dat_i,
-    input [31:0] wbs_adr_i,
-    output wbs_ack_o,
-    output [31:0] wbs_dat_o,
-    
-    
-    //User Space WB (Device)
-    input [31:0] ADR_I,
-    input [31:0] DAT_I,
-    output [31:0] DAT_O,
-    input WE_I,
-    input [31:0] SEL_I,//check this width
-    input STB_I,
-    output ACK_O,
-    input CYC_I,
-   //for us to define as part of wb
-   output TAGN_O,
-   input TAGN_I,
-   //SYSCON?
-   input RST_I,
-   input CLK_I
-    );
-    
-    
-    
+module MainMemory #(parameter DataWidth=32, MemorySize=32, AddressWidth=8)
+(input wire reset, clock, write, strobe,
+input wire [AddressWidth-1:0] address,
+input wire [DataWidth-1:0] din,
+output wire [DataWidth-1:0] dout,
+output wire ack);
+
+reg[DataWidth-1:0] memory [MemorySize-1:0]; 
+
+always@(posedge clock)
+	if(reset==1) begin
+	memory[0]<= 32'h00008000;
+	memory[1]<= 32'h00090000;
+	memory[2]<= 32'h000000ff;
+	memory[3]<= 32'h00000000;
+	memory[4]<= 32'h00048040;
+	memory[5]<= 1;
+	memory[6]<= 1;
+	memory[7]<= 1;
+	memory[8]<= 1;
+	memory[9]<= 1;
+	memory[10]<= 1;
+	memory[11]<= 1;
+	memory[12]<= 1;
+	memory[13]<= 1;
+	memory[14]<= 1;
+	memory[15]<= 1;
+	memory[16]<= 1;
+	memory[17]<= 1;
+	memory[18]<= 1;
+	memory[19]<= 1;
+	memory[20]<= 1;
+	memory[21]<= 1;
+	memory[22]<= 1;
+	memory[23]<= 1;
+	memory[24]<= 1;
+    memory[25]<= 1;
+	memory[26]<= 1;
+	memory[27]<= 1;
+	memory[28]<= 1;
+	memory[29]<= 1;
+	memory[30]<= 1;
+	memory[31]<= 1;
+	end 
+	else
+		if (write==1 && strobe==1) memory[address] <= din; 
+		else  memory[address]<= memory[address];
+		
+assign dout = strobe ? memory[address] : 32'hz;
+assign ack = strobe ? 1'b1 : 1'bz;
 endmodule

@@ -52,14 +52,14 @@ module	sdspi #(
 		// An LGFIFOLN of 7 is appropriate for a 2^(7+2)=512 byte FIFO
 		parameter			LGFIFOLN = 7,
 		// }}}
-		parameter			POWERUP_IDLE = 1000,
+		parameter			POWERUP_IDLE = 0,
 		// STARTUP_CLOCKS
 		// {{{
 		// Many SD-Cards require a minimum number of SPI clocks to get
 		// them started.  STARTUP_CLOCKS defines this number.  Set this
 		// to zero if you don't want to use this initialization
 		// sequence.
-		parameter			STARTUP_CLOCKS = 75,
+		parameter			STARTUP_CLOCKS = 0,
 		// }}}
 		// CKDIV_BITS
 		// {{{
@@ -75,7 +75,7 @@ module	sdspi #(
 		// The SPI frequency is given by the system clock frequency
 		// divided by a (clock_divider + 1).  INITIAL_CLKDIV provides
 		// an initial value for this clock divider.
-		parameter [CKDIV_BITS-1:0]	INITIAL_CLKDIV = 8'h7c,
+		parameter [CKDIV_BITS-1:0]	INITIAL_CLKDIV = 8'h0,
 		// }}}
 		// OPT_SPI_ARBITRATION
 		// {{{
@@ -106,7 +106,7 @@ module	sdspi #(
 		input	wire [DW-1:0]	i_wb_data,
 		input	wire [DW/8-1:0]	i_wb_sel,
 		output	wire		o_wb_stall,
-		output	reg		o_wb_ack,
+		output	wire		o_wb_ack, //changed
 		output	reg [DW-1:0]	o_wb_data,
 		// }}}
 		// SDCard interface
@@ -684,12 +684,13 @@ module	sdspi #(
 	else
 		dly_stb <= wb_stb;
 
-	initial	o_wb_ack = 0;
-	always @(posedge i_clk)
-	if (!i_wb_cyc)
-		o_wb_ack <= 1'b0;
-	else
-		o_wb_ack <= dly_stb;
+//	initial	o_wb_ack = 0;//-----------CHANGED!!------------ 
+//	always @(posedge i_clk)
+//	if (!i_wb_cyc)
+//		o_wb_ack <= 1'b0;
+//	else
+//		o_wb_ack <= dly_stb; 
+    assign o_wb_ack = wb_stb;
 
 	assign	o_wb_stall = 1'b0;
 	// }}}

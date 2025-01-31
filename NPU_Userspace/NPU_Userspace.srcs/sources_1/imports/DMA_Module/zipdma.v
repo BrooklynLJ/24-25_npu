@@ -41,7 +41,7 @@
 // }}}
 module zipdma #(
 		// {{{
-		parameter	ADDRESS_WIDTH=30, LGMEMLEN = 10,
+		parameter	ADDRESS_WIDTH=32, LGMEMLEN = 10,
 		parameter	LGDMALENGTH=ADDRESS_WIDTH,
 		parameter	SLV_WIDTH=32,
 		parameter	BUS_WIDTH=32,
