@@ -75,7 +75,7 @@ module tb_LUTModule_integrated;
     
     wire [31:0] LUT_address = uut.address;
     wire [31:0] LUT_dataIn = uut.dataIn;
-    wire [31:0] LUT_write = uut.write;
+    wire LUT_write = uut.write;
     wire stall = uut.wb4_stall_o;
     
     
