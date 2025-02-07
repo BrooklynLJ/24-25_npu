@@ -84,6 +84,8 @@ module tb_LUTModule_integrated;
     
     wire [2:0] state = uut.wb4_intf.current_state;
     wire [2:0] next = uut.wb4_intf.next_state;
+    
+    wire [2:0] counter = uut.wb4_intf.counter;
    
     
     // Clock generation
@@ -317,48 +319,24 @@ module tb_LUTModule_integrated;
     
 //    calculate using x = -0.301075=be9a2681, y should be 2.3000344e-9=311e0ea2
     stb = 1; cyc = 1; adr = 32'h60001000; we = 0; data = 32'hbe9a2681; #10
+    stb = 1; cyc = 1; #60
     stb = 0; cyc = 1; #10
-    
-    stb = 1; cyc = 1; #10
-    stb = 0; cyc = 1; #10
-    stb = 0; cyc = 1; #10
-    stb = 0; cyc = 1; #10
-    stb = 0; cyc = 1; #10
-    stb = 0; cyc = 1; #10
-    stb = 0; cyc = 1; #10
+
     ////calculate using x = 5=40a00000, y should be 4.6162203e-9=319e9cb4
     stb = 1; cyc = 1; adr = 32'h60001000; we = 0; data = 32'h40a00000; #10
+    stb = 1; cyc = 1; #60
     stb = 0; cyc = 1; #10
-    
-    stb = 1; cyc = 1; #10
-    stb = 0; cyc = 1; #10
-    stb = 0; cyc = 1; #10
-    stb = 0; cyc = 1; #10
-    stb = 0; cyc = 1; #10
-    stb = 0; cyc = 1; #10
-    stb = 0; cyc = 1; #10
+
     ////calculate using x = -11.46573=c13773a1, y should be 1.6218957e-11=2d8ea9d8
-    stb = 1; cyc = 1; adr = 32'h60001000; we = 0; data = 32'hc13773a1; #10
+    stb = 1; cyc = 1; adr = 32'h60001000; we = 0; data = 32'hc13773a1; #10   
+    stb = 1; cyc = 1; #60
     stb = 0; cyc = 1; #10
     
-    stb = 1; cyc = 1; #10
-    stb = 0; cyc = 1; #10
-    stb = 0; cyc = 1; #10
-    stb = 0; cyc = 1; #10
-    stb = 0; cyc = 1; #10
-    stb = 0; cyc = 1; #10
-    stb = 0; cyc = 1; #10
     ////calculate using x = 6=40c00000, y should be 4.7578492e-9=31a37a7c
     stb = 1; cyc = 1; adr = 32'h60001000; we = 0; data = 32'h40c00000; #10
+    stb = 1; cyc = 1; #60
     stb = 0; cyc = 1; #10
-    
-    stb = 1; cyc = 1; #10
-    stb = 0; cyc = 1; #10
-    stb = 0; cyc = 1; #10
-    stb = 0; cyc = 1; #10
-    stb = 0; cyc = 1; #10
-    stb = 0; cyc = 1; #10
-    stb = 0; cyc = 1; #10
+
 
     $stop;
     end
