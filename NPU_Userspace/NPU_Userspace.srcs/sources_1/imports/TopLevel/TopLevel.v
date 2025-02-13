@@ -120,11 +120,26 @@ localparam [7:0] ADDR_MEMORY = 8'h30,
 	//Assign Strobes for Wishbone
     //Management Strobes (B3, from CORE)
     wire dma_stb = (wbs_stb_i)&&(wbs_adr_i[31:24]==ADDR_DMA);
-    wire lut_stb = (wbs_stb_i)&&(wbs_adr_i[31:24]==ADDR_LUT);
+    wire lut3_stb = (wbs_stb_i)&&(wbs_adr_i[31:24]==ADDR_LUT);
     //Userspace Strobes (B4, from DMA)
+    wire lut4_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_LUT);
     wire memory_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_MEMORY);
     wire sd_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_SD);
     wire synaptic_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_SYNAPTIC);
+    
+//Bad High Z Module Fixes
+wire dma_ack;
+wire [31:0] dma_data;
+assign wbs_ack_o = dma_ack ? dma_ack : 1'bz;
+assign wbs_dat_o = dma_stb ? dma_data : 32'hz;
+
+wire sd_ack;
+wire sd_stall;
+wire [31:0] sd_data;
+assign usr_wb_ack = sd_ack ? sd_ack : 1'bz;
+assign usr_wb_stall = sd_stb ? sd_stall : 1'bz;
+assign usr_wb_dat_mi = sd_stb ? sd_data : 32'hz;
+pulldown (usr_wb_stall);
     
 
 
@@ -137,13 +152,12 @@ UserSpaceWBSYSCON SYSCON(
     .WB_CLK(usr_wb_clk)
 );
 
-
 zipdma DMA(
 
 //Management Space WB (B3 peripheral)
 .i_clk(wb_clk_i), .i_reset(wb_rst_i), .i_swb_cyc(wbs_cyc_i), .i_swb_stb(dma_stb), 
 .i_swb_we(wbs_we_i), .i_swb_addr(wbs_adr_i[3:2]), .i_swb_data(wbs_dat_i), .i_swb_sel(wbs_sel_i), 
-.o_swb_ack(wbs_ack_o), .o_swb_data(wbs_dat_o),
+.o_swb_ack(dma_ack), .o_swb_data(dma_data),
 
 //User Space WB (B4 Controller)
    .o_mwb_cyc(usr_wb_cyc),
@@ -169,11 +183,6 @@ usr_wb_dat_mi,
 usr_wb_ack
 );
 
-wire sd_ack;
-wire [31:0] sd_data;
-assign usr_wb_ack = sd_ack ? sd_ack : 1'bz;
-assign usr_wb_dat_mi = sd_stb ? sd_data : 32'hz;
-
 
 sdspi SD(
 
@@ -186,7 +195,7 @@ sdspi SD(
    .i_wb_addr(usr_wb_adr[4:3]),
    .i_wb_data(usr_wb_dat_mo),
    .i_wb_sel(usr_wb_sel),
-   .o_wb_stall(usr_wb_stall),
+   .o_wb_stall(sd_stall),
    .o_wb_ack(sd_ack),
    .o_wb_data(sd_data),
    
@@ -204,8 +213,6 @@ sdspi SD(
 
 SynapticModule SynMod(.Clock(user_clock2),  .irq(user_irq[1]),
 
-
-
 //User Space WB
     .ADR_I(usr_wb_adr),
     .DAT_I(usr_wb_dat_mo),
@@ -220,26 +227,25 @@ SynapticModule SynMod(.Clock(user_clock2),  .irq(user_irq[1]),
 );
 
 
-LUT LUTAccel(.Clock(user_clock2),
+LUT_Module LUT(
+.clock(wb_clk_i), .reset(wb_rst_i),
 
-//Management Space WB
-.wb_clk_i(wb_clk_i), .wb_rst_i(wb_rst_i), .wbs_stb_i(wbs_stb_i), .wbs_cyc_i(wbs_cyc_i), 
-.wbs_we_i(wbs_we_i), .wbs_dat_i(wbs_dat_i), .wbs_adr_i(wbs_adr_i), .wbs_ack_o(wbs_ack_o),
-.wbs_dat_o(wbs_dat_o), .wbs_sel_i(wbs_sel_i),
+////wishbone B3 peripheral - processor
+.wb3_cyc_i(wbs_cyc_i), .wb3_stb_i(lut3_stb), .wb3_we_i(wbs_we_i),
+.wb3_adr_i(wbs_adr_i),
+.wb3_sel_i(wbs_sel_i),
+.wb3_dat_i(wbs_dat_i),
+.wb3_dat_o(wbs_dat_o),
+.wb3_ack_o(wbs_ack_o),
 
+//wishbone B4 peripheral - DMA
+.wb4_cyc_i(usr_wb_cyc), .wb4_stb_i(lut4_stb), .wb4_we_i(usr_wb_we),
+.wb4_adr_i(usr_wb_adr),
+.wb4_sel_i(usr_wb_sel),
+.wb4_dat_i(usr_wb_dat_mo),
+.wb4_dat_o(usr_wb_dat_mi),
+.wb4_ack_o(usr_wb_ack), .wb4_stall_o(usr_wb_stall), .wb4_err_o(usr_wb_err)
 
-
-//User Space WB
-    .ADR_I(usr_wb_adr),
-    .DAT_I(usr_wb_dat_mo),
-    .DAT_O(usr_wb_dat_mi),
-    .WE_I(usr_wb_we),
-    .SEL_I(usr_wb_sel),
-    .STB_I(usr_wb_stb),
-    .ACK_O(usr_wb_ack),
-    .CYC_I(usr_wb_cyc),
-   .RST_I(usr_wb_rst),
-   .CLK_I(usr_wb_clk)
 );
 
 
