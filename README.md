@@ -19,3 +19,9 @@ NeuroProcessor Userspace
 -Wishbone B4 https://cdn.opencores.org/downloads/wbspec_b4.pdf
 
 
+# Memory Module ReadME
+- The src files should be in bram_wb/ folder
+- The wait time for wb3/wb4 interfaces is currently 1 cycle since the memory IP has a delay of 2 cycles on reads
+      Should be a way to bring the read delay down to 1
+      May need to change IP block for that
+
