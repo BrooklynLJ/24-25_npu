@@ -14,13 +14,14 @@ module LUT_Module #(parameter
 AddressWidth=32, 
 DataWidth=32, 
 MemBits=8,
-LUTBaseAddress=32'h60000000,
-F1Offset=32'h00001000,
-F2Offset=32'h00002000,
-F3Offset=32'h00003000,
-VOffset=32'h00000100,
-MOffset=32'h00000200,
-BOffset=32'h00000300)(
+ControlWidth=16,
+MemWidth=5,
+F1Offset=16'h1000,
+F2Offset=16'h2000,
+F3Offset=16'h3000,
+VOffset=16'h0100,
+MOffset=16'h0200,
+BOffset=16'h0300)(
 //universal
 input wire clock, reset,
 
@@ -52,8 +53,8 @@ output wire wb4_ack_o, wb4_stall_o, wb4_err_o
     reg [DataWidth*DataWidth-1:0] Vout;   //V data for indexing
     
     //Index unit data
-    wire [MemBits-1:0] Index;
-    reg [MemBits-1:0] MemAddress;
+    wire [MemWidth-1:0] Index;
+    reg [MemWidth-1:0] MemAddress;
     
     //M unit data
     reg M1write, M2write, M3write;  //m data individual write signals
@@ -121,9 +122,8 @@ output wire wb4_ack_o, wb4_stall_o, wb4_err_o
     end 
 
 always @(*)
-    case(address[AddressWidth-1:MemBits])
-        LUTBaseAddress[AddressWidth-1:MemBits] + 
-        F1Offset[AddressWidth-1:MemBits]: begin //60001000 
+    case(address[ControlWidth-1:MemBits])
+        F1Offset[ControlWidth-1:MemBits]: begin //1000 
             dataOut <= MACresult;
             MemAddress <= Index;
             Vout <= V1out;
@@ -132,12 +132,11 @@ always @(*)
             V1write <= 0; V2write <= 0; V3write <= 0;
             M1write <= 0; M2write <= 0; M3write <= 0;
             B1write <= 0; B2write <= 0; B3write <= 0;
-            end
-        LUTBaseAddress[AddressWidth-1:MemBits] + 
-        F1Offset[AddressWidth-1:MemBits] + 
-        VOffset[AddressWidth-1:MemBits]: begin //60001100
+            end 
+        F1Offset[ControlWidth-1:MemBits] + 
+        VOffset[ControlWidth-1:MemBits]: begin //1100
             dataOut <= V1outSingle;
-            MemAddress <= address[MemBits-1:0];
+            MemAddress <= address[MemBits-2:2];
             Vout <= 0;
             Mout <= 0;
             Bout <= 0;
@@ -145,11 +144,10 @@ always @(*)
             M1write <= 0; M2write <= 0; M3write <= 0;
             B1write <= 0; B2write <= 0; B3write <= 0;
             end
-        LUTBaseAddress[AddressWidth-1:MemBits] + 
-        F1Offset[AddressWidth-1:MemBits] + 
-        MOffset[AddressWidth-1:MemBits]: begin //60001200
+        F1Offset[ControlWidth-1:MemBits] + 
+        MOffset[ControlWidth-1:MemBits]: begin //1200
             dataOut <= M1out;
-            MemAddress <= address[MemBits-1:0];
+            MemAddress <= address[MemBits-2:2];
             Vout <= 0;
             Mout <= 0;
             Bout <= 0;
@@ -157,11 +155,10 @@ always @(*)
             M1write <= write; M2write <= 0; M3write <= 0;
             B1write <= 0; B2write <= 0; B3write <= 0;
             end
-        LUTBaseAddress[AddressWidth-1:MemBits] + 
-        F1Offset[AddressWidth-1:MemBits] + 
-        BOffset[AddressWidth-1:MemBits]: begin //60001300
+        F1Offset[ControlWidth-1:MemBits] + 
+        BOffset[ControlWidth-1:MemBits]: begin //1300
             dataOut <= B1out;
-            MemAddress <= address[MemBits-1:0]; 
+            MemAddress <= address[MemBits-2:2]; 
             Vout <= 0;
             Mout <= 0;
             Bout <= 0;
@@ -169,8 +166,7 @@ always @(*)
             M1write <= 0; M2write <= 0; M3write <= 0;
             B1write <= write; B2write <= 0; B3write <= 0;
             end
-        LUTBaseAddress[AddressWidth-1:MemBits] + 
-        F2Offset[AddressWidth-1:MemBits]: begin //60002000
+        F2Offset[ControlWidth-1:MemBits]: begin //2000
             dataOut <= MACresult;
             MemAddress <= Index;
             Vout <= V2out;
@@ -180,11 +176,10 @@ always @(*)
             M1write <= 0; M2write <= 0; M3write <= 0;
             B1write <= 0; B2write <= 0; B3write <= 0;
             end
-        LUTBaseAddress[AddressWidth-1:MemBits] + 
-        F2Offset[AddressWidth-1:MemBits] + 
-        VOffset[AddressWidth-1:MemBits]: begin //60002100
+        F2Offset[ControlWidth-1:MemBits] + 
+        VOffset[ControlWidth-1:MemBits]: begin //2100
             dataOut <= V2outSingle;
-            MemAddress <= address[MemBits-1:0]; 
+            MemAddress <= address[MemBits-2:2]; 
             Vout <= 0;
             Mout <= 0;
             Bout <= 0;
@@ -192,11 +187,10 @@ always @(*)
             M1write <= 0; M2write <= 0; M3write <= 0;
             B1write <= 0; B2write <= 0; B3write <= 0;
             end
-        LUTBaseAddress[AddressWidth-1:MemBits] + 
-        F2Offset[AddressWidth-1:MemBits] + 
-        MOffset[AddressWidth-1:MemBits]: begin //60002200
+        F2Offset[ControlWidth-1:MemBits] + 
+        MOffset[ControlWidth-1:MemBits]: begin //2200
             dataOut <= M2out;
-            MemAddress <= address[MemBits-1:0]; 
+            MemAddress <= address[MemBits-2:2]; 
             Vout <= 0;
             Mout <= 0;
             Bout <= 0;
@@ -204,11 +198,10 @@ always @(*)
             M1write <= 0; M2write <= write; M3write <= 0;
             B1write <= 0; B2write <= 0; B3write <= 0;
             end
-        LUTBaseAddress[AddressWidth-1:MemBits] + 
-        F2Offset[AddressWidth-1:MemBits] + 
-        BOffset[AddressWidth-1:MemBits]: begin //60002300
+        F2Offset[ControlWidth-1:MemBits] + 
+        BOffset[ControlWidth-1:MemBits]: begin //2300
             dataOut <= B2out;
-            MemAddress <= address[MemBits-1:0];
+            MemAddress <= address[MemBits-2:2];
             Vout <= 0;
             Mout <= 0;
             Bout <= 0; 
@@ -216,8 +209,7 @@ always @(*)
             M1write <= 0; M2write <= 0; M3write <= 0;
             B1write <= 0; B2write <= write; B3write <= 0;
             end
-        LUTBaseAddress[AddressWidth-1:MemBits] + 
-        F3Offset[AddressWidth-1:MemBits]: begin //60003000
+        F3Offset[ControlWidth-1:MemBits]: begin //3000
             dataOut <= MACresult;
             MemAddress <= Index;
             Vout <= V3out;
@@ -227,11 +219,10 @@ always @(*)
             M1write <= 0; M2write <= 0; M3write <= 0;
             B1write <= 0; B2write <= 0; B3write <= 0;
             end
-        LUTBaseAddress[AddressWidth-1:MemBits] + 
-        F3Offset[AddressWidth-1:MemBits] + 
-        VOffset[AddressWidth-1:MemBits]: begin //60003100
+        F3Offset[ControlWidth-1:MemBits] + 
+        VOffset[ControlWidth-1:MemBits]: begin //3100
             dataOut <= V3outSingle;
-            MemAddress <= address[MemBits-1:0];
+            MemAddress <= address[MemBits-2:2];
             Vout <= 0;
             Mout <= 0;
             Bout <= 0; 
@@ -239,11 +230,10 @@ always @(*)
             M1write <= 0; M2write <= 0; M3write <= 0;
             B1write <= 0; B2write <= 0; B3write <= 0;
             end
-        LUTBaseAddress[AddressWidth-1:MemBits] + 
-        F3Offset[AddressWidth-1:MemBits] + 
-        MOffset[AddressWidth-1:MemBits]: begin //60003200
+        F3Offset[ControlWidth-1:MemBits] + 
+        MOffset[ControlWidth-1:MemBits]: begin //3200
             dataOut <= M3out;
-            MemAddress <= address[MemBits-1:0];
+            MemAddress <= address[MemBits-2:2];
             Vout <= 0;
             Mout <= 0;
             Bout <= 0; 
@@ -251,11 +241,10 @@ always @(*)
             M1write <= 0; M2write <= 0; M3write <= write;
             B1write <= 0; B2write <= 0; B3write <= 0;
             end
-        LUTBaseAddress[AddressWidth-1:MemBits] + 
-        F3Offset[AddressWidth-1:MemBits] + 
-        BOffset[AddressWidth-1:MemBits]: begin //60003300
+        F3Offset[ControlWidth-1:MemBits] + 
+        BOffset[ControlWidth-1:MemBits]: begin //3300
             dataOut <= B3out;
-            MemAddress <= address[MemBits-1:0];
+            MemAddress <= address[MemBits-2:2];
             Vout <= 0;
             Mout <= 0;
             Bout <= 0;
@@ -276,37 +265,37 @@ always @(*)
     endcase
 
 // V units
-Parallel_Memory_Unit #(.AddressWidth(MemBits)) 
+Parallel_Memory_Unit 
 V_Unit_1 (reset, clock, V1write, MemAddress, dataIn, V1out, V1outSingle);
 
-Parallel_Memory_Unit #(.AddressWidth(MemBits)) 
+Parallel_Memory_Unit  
 V_Unit_2 (reset, clock, V2write, MemAddress, dataIn, V2out, V2outSingle);
  
-Parallel_Memory_Unit #(.AddressWidth(MemBits)) 
+Parallel_Memory_Unit 
 V_Unit_3 (reset, clock, V3write, MemAddress, dataIn, V3out, V3outSingle);
 
 //Indexing Unit
 Indexing_Unit indexing_unit (dataIn, Vout, Invalid, Index);
 
 // M units
-Memory_Unit #(.AddressWidth(MemBits)) 
+Memory_Unit 
 M_Unit_1 (reset, clock, M1write, MemAddress, dataIn, M1out);
 
-Memory_Unit #(.AddressWidth(MemBits)) 
+Memory_Unit  
 M_Unit_2 (reset, clock, M2write, MemAddress, dataIn, M2out);
  
-Memory_Unit #(.AddressWidth(MemBits)) 
+Memory_Unit 
 M_Unit_3 (reset, clock, M3write, MemAddress, dataIn, M3out);
 
 
 // B units
-Memory_Unit #(.AddressWidth(MemBits)) 
+Memory_Unit  
 B_Unit_1 (reset, clock, B1write, MemAddress, dataIn, B1out);
 
-Memory_Unit #(.AddressWidth(MemBits)) 
+Memory_Unit  
 B_Unit_2 (reset, clock, B2write, MemAddress, dataIn, B2out);
 
-Memory_Unit #(.AddressWidth(MemBits)) 
+Memory_Unit  
 B_Unit_3 (reset, clock, B3write, MemAddress, dataIn, B3out);
 
 //MAC unit
@@ -314,10 +303,7 @@ LUT_MAC_Module MAC_Unit (Mout, Bout, dataIn, Exception, Overflow, Underflow, MAC
 
 
   // Instantiate WB3_Interface
-    WB3_Interface #(
-        .PERIPHERAL_ADDR_START(LUTBaseAddress), 
-        .PERIPHERAL_ADDR_END(32'h6003300) 
-    ) wb3_intf (
+    WB3_Interface wb3_intf (
         .wb3_clk_i(clock),
         .wb3_rst_i(reset),
         .wbs3_stb_i(wb3_stb_i),
@@ -336,10 +322,7 @@ LUT_MAC_Module MAC_Unit (Mout, Bout, dataIn, Exception, Overflow, Underflow, MAC
     );
 
     // Instantiate WB4_Interface
-    WB4_Interface #(
-        .PERIPHERAL_ADDR_START(LUTBaseAddress),
-        .PERIPHERAL_ADDR_END(32'h60003300)
-    ) wb4_intf (
+    WB4_Interface wb4_intf (
         .wb4_clk_i(clock),
         .wb4_rst_i(reset),
         .wbs4_stb_i(wb4_stb_i),

@@ -11,7 +11,7 @@
 //////////////////////////////////////////////////////////////////////////////////
 
 
-module Memory_Unit #(parameter DataWidth=32, MemorySize=32, AddressWidth=8)
+module Memory_Unit #(parameter DataWidth=32, MemorySize=32, AddressWidth=5)
 (input wire reset, clock, write,
 input wire [AddressWidth-1:0] address,
 input wire [DataWidth-1:0] din,

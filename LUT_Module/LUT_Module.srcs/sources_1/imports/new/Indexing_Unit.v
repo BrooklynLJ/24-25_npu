@@ -14,7 +14,7 @@ module Indexing_Unit(
     input wire [31:0] Vm, // Input 32-bit Vm value from the Wishbone Controller
     input wire [(32*32)-1:0] V, //32x32 entire V table from the V unit
     output reg Invalid,
-    output reg [7:0]I // I unit output (single 8 bit value (fed to Address unit)
+    output reg [4:0]I // I unit output (single 5 bit value (fed to Address unit)
     );
 
 //floating compare boolean result for A >= B

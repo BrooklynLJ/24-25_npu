@@ -21,8 +21,6 @@
  
  
 module WB4_Interface #(
-    parameter PERIPHERAL_ADDR_START = 32'h6000_0000,
-    parameter PERIPHERAL_ADDR_END = 32'h6000_3300,
     parameter WAIT_TIME = 5
 )(
     input wire wb4_clk_i,

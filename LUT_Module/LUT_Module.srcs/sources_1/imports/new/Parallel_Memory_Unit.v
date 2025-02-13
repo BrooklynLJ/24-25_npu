@@ -11,7 +11,7 @@
 //////////////////////////////////////////////////////////////////////////////////
 
 
-module Parallel_Memory_Unit #(parameter SingleDataWidth=32, MemorySize=32, AddressWidth=8)
+module Parallel_Memory_Unit #(parameter SingleDataWidth=32, MemorySize=32, AddressWidth=5)
 (input wire reset, clock, write,
 input wire [AddressWidth-1:0] address,
 input wire [SingleDataWidth-1:0] din,

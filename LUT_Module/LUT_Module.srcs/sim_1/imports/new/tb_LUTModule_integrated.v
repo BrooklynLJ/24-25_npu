@@ -107,213 +107,213 @@ module tb_LUTModule_integrated;
     stb = 1; cyc = 1; adr = 32'h60001100; we = 1; data = 32'hc1400000; #10
     stb = 0; cyc = 1; #10
     
-    wb3_stb = 1; wb3_cyc = 1; wb3_adr = 32'h60001101; wb3_we = 1; wb3_data = 32'hc1339ce7; #10
+    wb3_stb = 1; wb3_cyc = 1; wb3_adr = 32'h60001104; wb3_we = 1; wb3_data = 32'hc1339ce7; #10
     wb3_stb = 0; wb3_cyc = 0; #10
 
-    stb = 1; cyc = 1; adr = 32'h60001103; we = 1; data = 32'hc11ad6b6; #10
+    stb = 1; cyc = 1; adr = 32'h6000110c; we = 1; data = 32'hc11ad6b6; #10
     stb = 0; cyc = 1; #10
     
-    wb3_stb = 1; wb3_cyc = 1; wb3_adr = 32'h60001102; wb3_we = 1; wb3_data = 32'hc12739ce; #10
+    wb3_stb = 1; wb3_cyc = 1; wb3_adr = 32'h60001108; wb3_we = 1; wb3_data = 32'hc12739ce; #10
     wb3_stb = 0; wb3_cyc = 1; #10
 
     // double then switch (b3 first)
     
-    wb3_stb = 1; wb3_cyc = 1; wb3_adr = 32'h60001104; wb3_we = 1; wb3_data = 32'hc10e739d; #10
+    wb3_stb = 1; wb3_cyc = 1; wb3_adr = 32'h60001110; wb3_we = 1; wb3_data = 32'hc10e739d; #10
     wb3_stb = 0; wb3_cyc = 1; #10
     
 
-    wb3_stb = 1; wb3_cyc = 1; wb3_adr = 32'h60001105; wb3_we = 1; wb3_data = 32'hc1021084; #10
+    wb3_stb = 1; wb3_cyc = 1; wb3_adr = 32'h60001114; wb3_we = 1; wb3_data = 32'hc1021084; #10
     wb3_stb = 0; wb3_cyc = 0; #10
     
 
-    stb = 1; cyc = 1; adr = 32'h60001106; we = 1; data = 32'hc0eb5ad7; #10
+    stb = 1; cyc = 1; adr = 32'h60001118; we = 1; data = 32'hc0eb5ad7; #10
     stb = 0; cyc = 1; #10
     
     
-    stb = 1; cyc = 1; adr = 32'h60001107; we = 1; data = 32'hc0d294a5; #10
+    stb = 1; cyc = 1; adr = 32'h6000111c; we = 1; data = 32'hc0d294a5; #10
     stb = 0; cyc = 1; #10
     
     // b4 from here: 
     
-    stb = 1; cyc = 1; adr = 32'h60001108; we = 1; data = 32'hc0b9ce74; #10
+    stb = 1; cyc = 1; adr = 32'h60001120; we = 1; data = 32'hc0b9ce74; #10
     stb = 0; cyc = 1; #10  
-    stb = 1; cyc = 1; adr = 32'h60001109; we = 1; data = 32'hc0a10842; #10
+    stb = 1; cyc = 1; adr = 32'h60001124; we = 1; data = 32'hc0a10842; #10
     stb = 0; cyc = 1; #10  
-    stb = 1; cyc = 1; adr = 32'h6000110a; we = 1; data = 32'hc0884211; #10
+    stb = 1; cyc = 1; adr = 32'h60001128; we = 1; data = 32'hc0884211; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000110b; we = 1; data = 32'hc05ef7be; #10
+    stb = 1; cyc = 1; adr = 32'h6000112c; we = 1; data = 32'hc05ef7be; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000110c; we = 1; data = 32'hc02d6b5b; #10
+    stb = 1; cyc = 1; adr = 32'h60001130; we = 1; data = 32'hc02d6b5b; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000110d; we = 1; data = 32'hbff7bdef; #10
+    stb = 1; cyc = 1; adr = 32'h60001134; we = 1; data = 32'hbff7bdef; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000110e; we = 1; data = 32'hbf94a529; #10
+    stb = 1; cyc = 1; adr = 32'h60001138; we = 1; data = 32'hbf94a529; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000110f; we = 1; data = 32'hbec6318c; #10
+    stb = 1; cyc = 1; adr = 32'h6000113c; we = 1; data = 32'hbec6318c; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001110; we = 1; data = 32'h3ec6318c; #10
+    stb = 1; cyc = 1; adr = 32'h60001140; we = 1; data = 32'h3ec6318c; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001111; we = 1; data = 32'h3f94a529; #10
+    stb = 1; cyc = 1; adr = 32'h60001144; we = 1; data = 32'h3f94a529; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001112; we = 1; data = 32'h3ff7bdef; #10
+    stb = 1; cyc = 1; adr = 32'h60001148; we = 1; data = 32'h3ff7bdef; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001113; we = 1; data = 32'h402d6b5b; #10
+    stb = 1; cyc = 1; adr = 32'h6000114c; we = 1; data = 32'h402d6b5b; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001114; we = 1; data = 32'h405ef7be; #10
+    stb = 1; cyc = 1; adr = 32'h60001150; we = 1; data = 32'h405ef7be; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001115; we = 1; data = 32'h40884211; #10
+    stb = 1; cyc = 1; adr = 32'h60001154; we = 1; data = 32'h40884211; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001116; we = 1; data = 32'h40a10842; #10
+    stb = 1; cyc = 1; adr = 32'h60001158; we = 1; data = 32'h40a10842; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001117; we = 1; data = 32'h40b9ce74; #10
+    stb = 1; cyc = 1; adr = 32'h6000115c; we = 1; data = 32'h40b9ce74; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001118; we = 1; data = 32'h40d294a5; #10
+    stb = 1; cyc = 1; adr = 32'h60001160; we = 1; data = 32'h40d294a5; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001119; we = 1; data = 32'h40eb5ad7; #10
+    stb = 1; cyc = 1; adr = 32'h60001164; we = 1; data = 32'h40eb5ad7; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000111a; we = 1; data = 32'h41021084; #10
+    stb = 1; cyc = 1; adr = 32'h60001168; we = 1; data = 32'h41021084; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000111b; we = 1; data = 32'h410e739d; #10
+    stb = 1; cyc = 1; adr = 32'h6000116c; we = 1; data = 32'h410e739d; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000111c; we = 1; data = 32'h411ad6b6; #10
+    stb = 1; cyc = 1; adr = 32'h60001170; we = 1; data = 32'h411ad6b6; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000111d; we = 1; data = 32'h412739ce; #10
+    stb = 1; cyc = 1; adr = 32'h60001174; we = 1; data = 32'h412739ce; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000111e; we = 1; data = 32'h41339ce7; #10
+    stb = 1; cyc = 1; adr = 32'h60001178; we = 1; data = 32'h41339ce7; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000111f; we = 1; data = 32'h41400000; #10
+    stb = 1; cyc = 1; adr = 32'h6000117c; we = 1; data = 32'h41400000; #10
     stb = 0; cyc = 1; #10
     
     //initialize m table
     stb = 1; cyc = 1; adr = 32'h60001200; we = 1; data = 32'h2d0300f8; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001201; we = 1; data = 32'h2d4060f1; #10
+    stb = 1; cyc = 1; adr = 32'h60001204; we = 1; data = 32'h2d4060f1; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001202; we = 1; data = 32'h2d8d106e; #10
+    stb = 1; cyc = 1; adr = 32'h60001208; we = 1; data = 32'h2d8d106e; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001203; we = 1; data = 32'h2dce77a8; #10
+    stb = 1; cyc = 1; adr = 32'h6000120c; we = 1; data = 32'h2dce77a8; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001204; we = 1; data = 32'h2e16a99c; #10
+    stb = 1; cyc = 1; adr = 32'h60001210; we = 1; data = 32'h2e16a99c; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001205; we = 1; data = 32'h2e5af5bd; #10
+    stb = 1; cyc = 1; adr = 32'h60001214; we = 1; data = 32'h2e5af5bd; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001206; we = 1; data = 32'h2e9e2423; #10
+    stb = 1; cyc = 1; adr = 32'h60001218; we = 1; data = 32'h2e9e2423; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001207; we = 1; data = 32'h2ee26e13; #10
+    stb = 1; cyc = 1; adr = 32'h6000121c; we = 1; data = 32'h2ee26e13; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001208; we = 1; data = 32'h2f2013fd; #10
+    stb = 1; cyc = 1; adr = 32'h60001220; we = 1; data = 32'h2f2013fd; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001209; we = 1; data = 32'h2f5e5c5d; #10
+    stb = 1; cyc = 1; adr = 32'h60001224; we = 1; data = 32'h2f5e5c5d; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000120a; we = 1; data = 32'h2f96b166; #10
+    stb = 1; cyc = 1; adr = 32'h60001228; we = 1; data = 32'h2f96b166; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000120b; we = 1; data = 32'h2fc5978a; #10
+    stb = 1; cyc = 1; adr = 32'h6000122c; we = 1; data = 32'h2fc5978a; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000120c; we = 1; data = 32'h2ff82098; #10
+    stb = 1; cyc = 1; adr = 32'h60001230; we = 1; data = 32'h2ff82098; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000120d; we = 1; data = 32'h30139b48; #10
+    stb = 1; cyc = 1; adr = 32'h60001234; we = 1; data = 32'h30139b48; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000120e; we = 1; data = 32'h3024bece; #10
+    stb = 1; cyc = 1; adr = 32'h60001238; we = 1; data = 32'h3024bece; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000120f; we = 1; data = 32'h302b4298; #10
+    stb = 1; cyc = 1; adr = 32'h6000123c; we = 1; data = 32'h302b4298; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001210; we = 1; data = 32'h30255ee9; #10
+    stb = 1; cyc = 1; adr = 32'h60001240; we = 1; data = 32'h30255ee9; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001211; we = 1; data = 32'h3014b0d0; #10
+    stb = 1; cyc = 1; adr = 32'h60001244; we = 1; data = 32'h3014b0d0; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001212; we = 1; data = 32'h2ffab81f; #10
+    stb = 1; cyc = 1; adr = 32'h60001248; we = 1; data = 32'h2ffab81f; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001213; we = 1; data = 32'h2fc8292a; #10
+    stb = 1; cyc = 1; adr = 32'h6000124c; we = 1; data = 32'h2fc8292a; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001214; we = 1; data = 32'h2f98f436; #10
+    stb = 1; cyc = 1; adr = 32'h60001250; we = 1; data = 32'h2f98f436; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001215; we = 1; data = 32'h2f62086a; #10
+    stb = 1; cyc = 1; adr = 32'h60001254; we = 1; data = 32'h2f62086a; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001216; we = 1; data = 32'h2f22e602; #10
+    stb = 1; cyc = 1; adr = 32'h60001258; we = 1; data = 32'h2f22e602; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001217; we = 1; data = 32'h2ee69932; #10
+    stb = 1; cyc = 1; adr = 32'h6000125c; we = 1; data = 32'h2ee69932; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001218; we = 1; data = 32'h2ea123f7; #10
+    stb = 1; cyc = 1; adr = 32'h60001260; we = 1; data = 32'h2ea123f7; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001219; we = 1; data = 32'h2e5f329a; #10
+    stb = 1; cyc = 1; adr = 32'h60001264; we = 1; data = 32'h2e5f329a; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000121a; we = 1; data = 32'h2e199e6b; #10
+    stb = 1; cyc = 1; adr = 32'h60001268; we = 1; data = 32'h2e199e6b; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000121b; we = 1; data = 32'h2dd28e83; #10
+    stb = 1; cyc = 1; adr = 32'h6000126c; we = 1; data = 32'h2dd28e83; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000121c; we = 1; data = 32'h2d8fe039; #10
+    stb = 1; cyc = 1; adr = 32'h60001270; we = 1; data = 32'h2d8fe039; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000121d; we = 1; data = 32'h2d443acf; #10
+    stb = 1; cyc = 1; adr = 32'h60001274; we = 1; data = 32'h2d443acf; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000121e; we = 1; data = 32'h2d05a248; #10
+    stb = 1; cyc = 1; adr = 32'h60001278; we = 1; data = 32'h2d05a248; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000121f; we = 1; data = 32'h2cb5d776; #10
+    stb = 1; cyc = 1; adr = 32'h6000127c; we = 1; data = 32'h2cb5d776; #10
     stb = 0; cyc = 1; #10
     
     //initialize b table
     stb = 1; cyc = 1; adr = 32'h60001300; we = 1; data = 32'h2edf6c30; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001301; we = 1; data = 32'h2f1ac5d1; #10
+    stb = 1; cyc = 1; adr = 32'h60001304; we = 1; data = 32'h2f1ac5d1; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001302; we = 1; data = 32'h2f556648; #10
+    stb = 1; cyc = 1; adr = 32'h60001308; we = 1; data = 32'h2f556648; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001303; we = 1; data = 32'h2f924217; #10
+    stb = 1; cyc = 1; adr = 32'h6000130c; we = 1; data = 32'h2f924217; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001304; we = 1; data = 32'h2fc70ab8; #10
+    stb = 1; cyc = 1; adr = 32'h60001310; we = 1; data = 32'h2fc70ab8; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001305; we = 1; data = 32'h3006386d; #10
+    stb = 1; cyc = 1; adr = 32'h60001314; we = 1; data = 32'h3006386d; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001306; we = 1; data = 32'h3032f513; #10
+    stb = 1; cyc = 1; adr = 32'h60001318; we = 1; data = 32'h3032f513; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001307; we = 1; data = 32'h306b2160; #10
+    stb = 1; cyc = 1; adr = 32'h6000131c; we = 1; data = 32'h306b2160; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001308; we = 1; data = 32'h30979427; #10
+    stb = 1; cyc = 1; adr = 32'h60001320; we = 1; data = 32'h30979427; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001309; we = 1; data = 32'h30bec1ae; #10
+    stb = 1; cyc = 1; adr = 32'h60001324; we = 1; data = 32'h30bec1ae; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000130a; we = 1; data = 32'h30e8d17e; #10
+    stb = 1; cyc = 1; adr = 32'h60001328; we = 1; data = 32'h30e8d17e; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000130b; we = 1; data = 32'h3108d53a; #10
+    stb = 1; cyc = 1; adr = 32'h6000132c; we = 1; data = 32'h3108d53a; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000130c; we = 1; data = 32'h3119f322; #10
+    stb = 1; cyc = 1; adr = 32'h60001330; we = 1; data = 32'h3119f322; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000130d; we = 1; data = 32'h3125576a; #10
+    stb = 1; cyc = 1; adr = 32'h60001334; we = 1; data = 32'h3125576a; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000130e; we = 1; data = 32'h312a5136; #10
+    stb = 1; cyc = 1; adr = 32'h60001338; we = 1; data = 32'h312a5136; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000130f; we = 1; data = 32'h312af29c; #10
+    stb = 1; cyc = 1; adr = 32'h6000133c; we = 1; data = 32'h312af29c; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001310; we = 1; data = 32'h312b8484; #10
+    stb = 1; cyc = 1; adr = 32'h60001340; we = 1; data = 32'h312b8484; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001311; we = 1; data = 32'h31305c39; #10
+    stb = 1; cyc = 1; adr = 32'h60001344; we = 1; data = 32'h31305c39; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001312; we = 1; data = 32'h313ba643; #10
+    stb = 1; cyc = 1; adr = 32'h60001348; we = 1; data = 32'h313ba643; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001313; we = 1; data = 32'h314cc62b; #10
+    stb = 1; cyc = 1; adr = 32'h6000134c; we = 1; data = 32'h314cc62b; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001314; we = 1; data = 32'h316154f8; #10
+    stb = 1; cyc = 1; adr = 32'h60001350; we = 1; data = 32'h316154f8; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001315; we = 1; data = 32'h317696c7; #10
+    stb = 1; cyc = 1; adr = 32'h60001354; we = 1; data = 32'h317696c7; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001316; we = 1; data = 32'h3185390f; #10
+    stb = 1; cyc = 1; adr = 32'h60001358; we = 1; data = 32'h3185390f; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001317; we = 1; data = 32'h318ddc1f; #10
+    stb = 1; cyc = 1; adr = 32'h6000135c; we = 1; data = 32'h318ddc1f; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001318; we = 1; data = 32'h3195006f; #10
+    stb = 1; cyc = 1; adr = 32'h60001360; we = 1; data = 32'h3195006f; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h60001319; we = 1; data = 32'h319ab1ea; #10
+    stb = 1; cyc = 1; adr = 32'h60001364; we = 1; data = 32'h319ab1ea; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000131a; we = 1; data = 32'h319f1d22; #10
+    stb = 1; cyc = 1; adr = 32'h60001368; we = 1; data = 32'h319f1d22; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000131b; we = 1; data = 32'h31a279e8; #10
+    stb = 1; cyc = 1; adr = 32'h6000136c; we = 1; data = 32'h31a279e8; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000131c; we = 1; data = 32'h31a4ff34; #10
+    stb = 1; cyc = 1; adr = 32'h60001370; we = 1; data = 32'h31a4ff34; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000131d; we = 1; data = 32'h31a6dd7b; #10
+    stb = 1; cyc = 1; adr = 32'h60001374; we = 1; data = 32'h31a6dd7b; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000131e; we = 1; data = 32'h31a83cd3; #10
+    stb = 1; cyc = 1; adr = 32'h60001378; we = 1; data = 32'h31a83cd3; #10
     stb = 0; cyc = 1; #10
-    stb = 1; cyc = 1; adr = 32'h6000131f; we = 1; data = 32'h31a93d1a; #10
+    stb = 1; cyc = 1; adr = 32'h6000137c; we = 1; data = 32'h31a93d1a; #10
     stb = 0; cyc = 1; #10
     
     
