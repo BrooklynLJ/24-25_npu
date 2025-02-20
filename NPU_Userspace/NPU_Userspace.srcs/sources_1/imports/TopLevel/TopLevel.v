@@ -1,21 +1,12 @@
 `timescale 1ns / 1ps
 //////////////////////////////////////////////////////////////////////////////////
-// Company: 
-// Engineer: 
+// Company: Team 08
+// Engineer: Ben McDaniel, Josh Schrock
 // 
 // Create Date: 10/30/2024 10:00:13 AM
-// Design Name: 
-// Module Name: TopLevel
-// Project Name: 
-// Target Devices: 
-// Tool Versions: 
-// Description: 
+// Module Name: TopLevel.v
+// Description: Toplevel Userspace for Caravel project.
 // 
-// Dependencies: 
-// 
-// Revision:
-// Revision 0.01 - File Created
-// Additional Comments:
 // 
 //////////////////////////////////////////////////////////////////////////////////
 
@@ -119,20 +110,23 @@ localparam [7:0] ADDR_MEMORY = 8'h30,
 	
 	//Assign Strobes for Wishbone
     //Management Strobes (B3, from CORE)
+    wire mem3_stb = (wbs_stb_i)&&(wbs_adr_i[31:24]==ADDR_MEMORY);
     wire dma_stb = (wbs_stb_i)&&(wbs_adr_i[31:24]==ADDR_DMA);
     wire lut3_stb = (wbs_stb_i)&&(wbs_adr_i[31:24]==ADDR_LUT);
     //Userspace Strobes (B4, from DMA)
+    wire mem4_stb = (usr_wb_stb)&&(wbs_adr_i[31:24]==ADDR_MEMORY);
     wire lut4_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_LUT);
     wire memory_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_MEMORY);
     wire sd_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_SD);
     wire synaptic_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_SYNAPTIC);
     
-//Bad High Z Module Fixes
+//Bad High Z Module Fixes for DMA
 wire dma_ack;
 wire [31:0] dma_data;
 assign wbs_ack_o = dma_ack ? dma_ack : 1'bz;
 assign wbs_dat_o = dma_stb ? dma_data : 32'hz;
 
+//Bad High Z Module Fixes for SD module
 wire sd_ack;
 wire sd_stall;
 wire [31:0] sd_data;
@@ -175,12 +169,24 @@ zipdma DMA(
 );
 
 
-MainMemory Mem(
-usr_wb_rst, usr_wb_clk, usr_wb_we, memory_stb,
-usr_wb_adr[9:2],
-usr_wb_dat_mo,
-usr_wb_dat_mi,
-usr_wb_ack
+memory_intf Mem(
+    .clock(wb_clk_i), .reset(wb_rst_i),
+    
+    ////wishbone B3 peripheral - processor
+    .wb3_cyc_i(wbs_cyc_i), .wb3_stb_i(mem3_stb), .wb3_we_i(wbs_we_i),
+    .wb3_adr_i(wbs_adr_i),
+    .wb3_sel_i(wbs_sel_i),
+    .wb3_dat_i(wbs_dat_i),
+    .wb3_dat_o(wbs_dat_o),
+    .wb3_ack_o(wbs_ack_o),
+    
+    //wishbone B4 peripheral - DMA
+    .wb4_cyc_i(usr_wb_cyc), .wb4_stb_i(mem4_stb), .wb4_we_i(usr_wb_we),
+    .wb4_adr_i(usr_wb_adr),
+    .wb4_sel_i(usr_wb_sel),
+    .wb4_dat_i(usr_wb_dat_mo),
+    .wb4_dat_o(usr_wb_dat_mi),
+    .wb4_ack_o(usr_wb_ack), .wb4_stall_o(usr_wb_stall), .wb4_err_o(usr_wb_err)
 );
 
 
@@ -247,11 +253,6 @@ LUT_Module LUT(
 .wb4_ack_o(usr_wb_ack), .wb4_stall_o(usr_wb_stall), .wb4_err_o(usr_wb_err)
 
 );
-
-
-
-
-
 
 
 endmodule

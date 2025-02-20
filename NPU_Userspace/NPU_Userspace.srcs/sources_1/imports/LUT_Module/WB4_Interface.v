@@ -21,7 +21,7 @@
  
  
 module WB4_Interface #(
-    parameter WAIT_TIME = 5
+    parameter WAIT_TIME = 2
 )(
     input wire wb4_clk_i,
     input wire wb4_rst_i, 

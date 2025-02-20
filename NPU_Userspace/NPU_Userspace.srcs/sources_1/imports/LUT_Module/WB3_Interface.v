@@ -17,7 +17,7 @@
 // use the following to instantiate this module
 // WB3_Interface #(.PERIPHERAL_ADDR_START(start), .PERIPHERAL_ADDR_END(end) NAME (i/o definitions)
 module WB3_Interface #(
-    parameter WAIT_TIME = 5
+    parameter WAIT_TIME = 2
 )(
     input wire wb3_clk_i,
     input wire wb3_rst_i, 
