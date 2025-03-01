@@ -48,59 +48,35 @@ output wire wb4_ack_o, wb4_stall_o, wb4_err_o
 
 );
 
-
     // b3 wires
     wire [31:0] b3_adr;
-    wire [31:0] b3_data;
+    wire [31:0] b3_dataIn;
     wire b3_write;
+    wire b3_active;
+    wire b3_busy;
     
-    reg [31:0] b3_dataOut;
+    wire [31:0] b3_dataOut;
     
     // b4 wires
     wire [31:0] b4_adr;
-    wire [31:0] b4_data;
+    wire [31:0] b4_dataIn;
     wire b4_write;
+    wire b4_active;
+    wire b4_busy;
     
-    reg [31:0] b4_dataOut;
+    wire [31:0] b4_dataOut;
     
-    
-    wire sel_wb = wb3_cyc_i | !wb4_cyc_i;
+    wire b4_active;
+    wire sel_wb = b3_active | !(b4_active);
     
     wire [DataWidth-1:0] dataOut; //final exiting data
     
-    reg [7:0] address;
-    reg [DataWidth-1:0] dataIn;
-    reg write;
+    wire [31:0] address;
+    wire [DataWidth-1:0] dataIn;
+    wire write;
     
-    wire mem_en = wb3_stb_i | wb4_stb_i;
-
-    // Determine which Wishbone interface is active and assign address and data
-    always @(*) begin
-        case (sel_wb) 
-            0: begin 
-                // If B4 is active, use B4 address and data
-                address <= b4_adr;
-                dataIn <= b4_data;
-                write <= b4_write;
-                b4_dataOut <= dataOut;
-            end 
-            1: begin    
-                // If B3 is active, use B3 address and data
-                address <= b3_adr;
-                dataIn <= b3_data;
-                write <= b3_write;
-                b3_dataOut <= dataOut;
-             end
-            default : begin
-                // Default: No active Wishbone interface
-                address <= b3_adr;
-                dataIn <= b3_data;
-                write <= b3_write;
-                b3_dataOut <= dataOut;
-            end
-        endcase
-    end 
-    
+    wire process = !write;
+    wire mem_en = b3_active | b4_active;
     
     bram bram_wb(
         .clka(clock),
@@ -112,7 +88,28 @@ output wire wb4_ack_o, wb4_stall_o, wb4_err_o
     );
     
     
-     // Instantiate WB4_Interface
+  // Instantiate WB3_Interface
+    WB3_Interface wb3_intf (
+        .wb3_clk_i(clock),
+        .wb3_rst_i(reset),
+        .wbs3_stb_i(wb3_stb_i),
+        .wbs3_cyc_i(wb3_cyc_i),
+        .wbs3_we_i(wb3_we_i),
+        .wbs3_sel_i(wb3_sel_i),
+        .wbs3_dat_i(wb3_dat_i),
+        .wbs3_adr_i(wb3_adr_i),
+        .wbs3_ack_o(wb3_ack_o),
+        .wbs3_dat_o(wb3_dat_o),
+        
+        .b3_active(b3_active),
+        .b3_busy(b3_busy),
+        .b3_int_address(b3_adr),
+        .b3_int_dataIn(b3_dataIn),
+        .b3_int_write(b3_write),
+        .per3_dat_o(b3_dataOut)
+    );
+
+    // Instantiate WB4_Interface
     WB4_Interface wb4_intf (
         .wb4_clk_i(clock),
         .wb4_rst_i(reset),
@@ -126,30 +123,39 @@ output wire wb4_ack_o, wb4_stall_o, wb4_err_o
         .wbs4_stall_o(wb4_stall_o),
         .wbs4_dat_o(wb4_dat_o),
         
+        .b4_active(b4_active),
+        .b4_busy(b4_busy),
         .b4_int_address(b4_adr),
-        .b4_int_dataIn(b4_data),
+        .b4_int_dataIn(b4_dataIn),
         .b4_int_write(b4_write),
         .per4_dat_o(b4_dataOut)
     );
     
-    
-    // Instantiate WB3_Interface
-    WB3_Interface wb3_intf (
-        .wb3_clk_i(clock),
-        .wb3_rst_i(reset),
-        .wbs3_stb_i(wb3_stb_i),
-        .wbs3_cyc_i(wb3_cyc_i),
-        .wbs3_we_i(wb3_we_i),
-        .wbs3_sel_i(wb3_sel_i),
-        .wbs3_dat_i(wb3_dat_i),
-        .wbs3_adr_i(wb3_adr_i),
-        .wbs3_ack_o(wb3_ack_o),
-        .wbs3_dat_o(wb3_dat_o),
+    Memory_Arbiter #(
+    .WAIT_TIME(0)
+    ) mem_arb (
+        .clock(clock),
+        .reset(reset),
         
-        .b3_int_address(b3_adr),
-        .b3_int_dataIn(b3_data),
-        .b3_int_write(b3_write),
-        .per3_dat_o(b3_dataOut)
+        .b3_active(b3_active),
+        .b3_busy(b3_busy),
+        .b3_adr(b3_adr),
+        .b3_dataIn(b3_dataIn),
+        .b3_write(b3_write),
+        .b3_dataOut(b3_dataOut),
+        
+        .b4_active(b4_active),
+        .b4_busy(b4_busy),
+        .b4_adr(b4_adr),
+        .b4_dataIn(b4_dataIn),
+        .b4_write(b4_write),
+        .b4_dataOut(b4_dataOut),
+        
+        .address(address),
+        .dataIn(dataIn),
+        .write(write),
+        .process(process),
+        .dataOut(dataOut)
     );
 
 endmodule

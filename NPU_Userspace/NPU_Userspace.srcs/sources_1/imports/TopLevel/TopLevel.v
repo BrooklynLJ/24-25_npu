@@ -114,7 +114,7 @@ localparam [7:0] ADDR_MEMORY = 8'h30,
     wire dma_stb = (wbs_stb_i)&&(wbs_adr_i[31:24]==ADDR_DMA);
     wire lut3_stb = (wbs_stb_i)&&(wbs_adr_i[31:24]==ADDR_LUT);
     //Userspace Strobes (B4, from DMA)
-    wire mem4_stb = (usr_wb_stb)&&(wbs_adr_i[31:24]==ADDR_MEMORY);
+    wire mem4_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_MEMORY);
     wire lut4_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_LUT);
     wire memory_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_MEMORY);
     wire sd_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_SD);

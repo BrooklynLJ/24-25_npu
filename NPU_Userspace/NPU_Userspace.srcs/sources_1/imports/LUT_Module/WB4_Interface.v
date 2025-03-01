@@ -1,7 +1,7 @@
 `timescale 1ns / 1ps
 //////////////////////////////////////////////////////////////////////////////////
 // Company: 
-// Engineer: Simarjit Dhillon
+// Engineer: Simarjit Dhillon and Josh Schrock
 // 
 // Create Date: 01/29/2025 06:07:54 PM
 // Design Name: 
@@ -20,9 +20,7 @@
 //////////////////////////////////////////////////////////////////////////////////
  
  
-module WB4_Interface #(
-    parameter WAIT_TIME = 2
-)(
+module WB4_Interface (
     input wire wb4_clk_i,
     input wire wb4_rst_i, 
     input wire wbs4_stb_i,
@@ -31,53 +29,42 @@ module WB4_Interface #(
     input wire [3:0] wbs4_sel_i,    
     input wire [31:0] wbs4_dat_i,   
     input wire [31:0] wbs4_adr_i,   
-    output reg wbs4_ack_o, 
-    output reg wbs4_stall_o,     
-    output reg [31:0] wbs4_dat_o,
+    output wire wbs4_ack_o, 
+    output wire wbs4_stall_o,     
+    output wire [31:0] wbs4_dat_o,
 
      // "internal" I/O
-    input wire stall,
+    output wire b4_active,
+    input wire b4_busy,
     input wire [31:0] per4_dat_o,
     output wire [31:0] b4_int_address,
     output wire [31:0] b4_int_dataIn,
     output wire b4_int_write
 );
- 
+
     // State definitions
-    localparam  [1:0] IDLE = 2'd0, READ_IN_PROCESS = 2'd1, WRITEBACK = 2'd2, WRITE = 2'd3;
+    localparam  [1:0] READY = 2'd0, READ_ACK = 2'd1, WRITE_ACK = 2'd2; 
+    reg [1:0] current_state, next_state;
+
+    //logic to determine if module is active
+    reg active_reg;
+    wire strobe = (wbs4_stb_i && wbs4_cyc_i);
+    assign b4_active = strobe | active_reg;
+
+    //direct connection for input wires
+    assign b4_int_address = strobe ? wbs4_adr_i : 32'b0;
+    assign b4_int_dataIn = strobe ? wbs4_dat_i : 32'b0;
+    assign b4_int_write = strobe ? wbs4_we_i : 1'b0;
     
-    reg [2:0] current_state, next_state;
-    reg [2:0] counter;
-    wire active = wbs4_stb_i && wbs4_cyc_i;
-    
-    assign b4_int_address = active ? wbs4_adr_i : 32'b0;
-    assign b4_int_dataIn = active ? wbs4_dat_i : 32'b0;
-    assign b4_int_write = active ? wbs4_we_i : 32'b0;
-    
-    
-    //counter logic
-    always @(posedge wb4_clk_i) begin
-        if (current_state == READ_IN_PROCESS) begin
-            counter = counter + 1;
-        end else begin
-            counter = 0;
-        end
-    end
-    
-    //stall logic
-    always @(*) begin
-        case(current_state)
-        IDLE: wbs4_stall_o = active ? stall : 1'bz;
-        READ_IN_PROCESS: wbs4_stall_o = active ? 1'b1 : 1'bz;
-        default: wbs4_stall_o = 1'bz;
-        endcase
-    end
-    
+    //logical control for output wires
+    assign wbs4_dat_o = b4_active ? per4_dat_o : 32'bz;
+    assign wbs4_stall_o = b4_active ? b4_busy : 1'bz;
+    assign wbs4_ack_o = b4_active ? (current_state == WRITE_ACK | (current_state == READ_ACK & ~b4_busy)) : 1'bz;
     
     // State transition logic
-    always @(posedge wb4_clk_i or posedge wb4_rst_i) begin
+    always @(posedge wb4_clk_i) begin
         if (wb4_rst_i) begin
-            current_state <= IDLE;
+            current_state <= READY;
         end else begin
             current_state <= next_state;    
         end
@@ -85,69 +72,54 @@ module WB4_Interface #(
  
     // Next state logic
     always @(*) begin
-        if (active) begin
-            case (current_state)
-                IDLE: begin 
-                    if (!stall) begin
-                        next_state <= WRITE;
-                    end else begin
-                        next_state <= READ_IN_PROCESS;
-                    end
-                end 
-                READ_IN_PROCESS: begin
-                    if (counter >= WAIT_TIME) begin
-                        next_state <= WRITEBACK;
-                    end else begin
-                        next_state <= READ_IN_PROCESS;
-                    end
-                end
-                WRITEBACK: begin
-                    if (!stall) begin
-                        next_state <= WRITE;
-                    end else begin
-                        next_state <= READ_IN_PROCESS;
-                    end
-                end
-                WRITE: begin
-                    if (!stall) begin
-                        next_state <= WRITE;
-                    end else begin
-                        next_state <= READ_IN_PROCESS;
-                    end
-                end
-                default: begin
-                    next_state <= IDLE;
-                end
-            endcase
-        end else begin
-            next_state <= IDLE;
-        end
+        case (current_state)
+            READY: begin
+                if (strobe & ~b4_busy) 
+                    if (wbs4_we_i)
+                        next_state <= WRITE_ACK;
+                    else    
+                        next_state <= READ_ACK;
+                else if (strobe & b4_busy)
+                    if (wbs4_we_i)
+                        next_state <= READY;
+                    else    
+                        next_state <= READ_ACK;
+                else
+                    next_state <= READY;
+            end
+            READ_ACK: begin
+                if (strobe & ~b4_busy) 
+                    if (wbs4_we_i)
+                        next_state <= WRITE_ACK;
+                    else    
+                        next_state <= READ_ACK;
+                else if (~strobe & ~b4_busy)
+                    next_state <= READY;
+                else
+                    next_state <= READ_ACK;
+            end
+            WRITE_ACK: begin
+                if (strobe & ~b4_busy) 
+                    if (wbs4_we_i)
+                        next_state <= WRITE_ACK;
+                    else    
+                        next_state <= READ_ACK;
+                else
+                    next_state <= READY;
+            end
+            default: begin
+                next_state <= READY;
+            end
+        endcase
     end
- 
-    // Output and peripheral control logic
+    
     always @(current_state) begin
-            case (current_state)
-                IDLE: begin    
-                    wbs4_ack_o <= 1'bz;
-                    wbs4_dat_o <= 32'bz;
-                end
-                READ_IN_PROCESS: begin   
-                    wbs4_ack_o <= 1'bz;
-                    wbs4_dat_o <= 32'bz;
-                end
-                WRITEBACK: begin
-                    wbs4_ack_o <= 1'b1;
-                    wbs4_dat_o <= per4_dat_o;
-                end    
-                WRITE: begin 
-                    wbs4_ack_o <= 1'b1;  // Acknowledge write
-                    wbs4_dat_o <= 32'bz;  // No data to return on write
-                end
-                default: begin
-                    wbs4_ack_o <= 1'bz;
-                    wbs4_dat_o <= 32'bz;
-                end
-            endcase
+        case(current_state)
+        READY: active_reg <= 0;
+        READ_ACK: active_reg <= 1;
+        WRITE_ACK: active_reg <= 1;
+        default:  active_reg <= 0;
+        endcase
     end
  
 endmodule

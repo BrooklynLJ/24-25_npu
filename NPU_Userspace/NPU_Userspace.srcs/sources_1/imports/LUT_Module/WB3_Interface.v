@@ -27,103 +27,83 @@ module WB3_Interface #(
     input wire [3:0] wbs3_sel_i,    
     input wire [31:0] wbs3_dat_i,   
     input wire [31:0] wbs3_adr_i,   
-    output reg wbs3_ack_o,     
-    output reg [31:0] wbs3_dat_o,
+    output wire wbs3_ack_o,     
+    output wire [31:0] wbs3_dat_o,
     
     // "internal" I/O
-    input wire stall,
+    output wire b3_active,
+    input wire b3_busy,
     input wire [31:0] per3_dat_o,
-    
     output wire [31:0] b3_int_address,
     output wire [31:0] b3_int_dataIn,
     output wire b3_int_write
     
 );
+    // State definitions
+    localparam  [1:0] READY = 2'd0, READ_ACK = 2'd1, WRITE_ACK = 2'd2; 
+    reg [1:0] current_state, next_state;
     
-    localparam  [1:0] IDLE = 2'd0, READ_IN_PROCESS = 2'd1, WRITEBACK = 2'd2, WRITE = 2'd3;
+    //logic to determine if module is active
+    reg active_reg;
+    wire strobe = (wbs3_stb_i && wbs3_cyc_i);
+    assign b3_active = strobe | active_reg;
+
+    //direct connection for input wires
+    assign b3_int_address = wbs3_adr_i;
+    assign b3_int_dataIn = wbs3_dat_i;
+    assign b3_int_write = wbs3_we_i;
     
-    reg [2:0] current_state, next_state;
-    reg [2:0] counter;
-    wire active = wbs3_stb_i && wbs3_cyc_i;
+    //logical control for output wires
+    assign wbs3_dat_o = b3_active ? per3_dat_o : 32'bz;
+    assign wbs3_ack_o = b3_active ? (current_state == WRITE_ACK | (current_state == READ_ACK & ~b3_busy)) : 1'bz;
     
-    assign b3_int_address = active ? wbs3_adr_i : 32'b0;
-    assign b3_int_dataIn = active ? wbs3_dat_i : 32'b0;
-    assign b3_int_write = active ? wbs3_we_i : 32'b0;
-      
-    //counter logic
+    // State transition logic
     always @(posedge wb3_clk_i) begin
-        if (current_state == READ_IN_PROCESS) begin
-            counter <= counter + 1;
-        end else begin
-            counter <= 0;
-        end
-    end
-
-  // State transition logic
-    always @(posedge wb3_clk_i or posedge wb3_rst_i) begin
         if (wb3_rst_i) begin
-            current_state <= IDLE;
+            current_state <= READY;
         end else begin
-            current_state <= next_state;
+            current_state <= next_state;    
         end
     end
-
+ 
     // Next state logic
     always @(*) begin
-        if (active) begin
-            case (current_state)
-                IDLE: begin
-                    if (!stall) begin
-                        next_state <= WRITE;
-                    end else begin
-                        next_state <= READ_IN_PROCESS;
-                    end  
-                end
-                READ_IN_PROCESS: begin
-                    if (counter >= WAIT_TIME) begin
-                        next_state <= WRITEBACK;
-                    end else begin
-                        next_state <= READ_IN_PROCESS;
-                    end
-                end
-                WRITEBACK: begin
-                    next_state <= IDLE;
-                end
-                WRITE: begin
-                    next_state <= IDLE;
-                end
-                default: begin
-                    next_state <= IDLE;
-                end
-            endcase
-        end else begin
-            next_state <= IDLE;
-        end
-    end
-
-    // Output and peripheral control logic
-    always @(current_state) begin         
         case (current_state)
-            IDLE: begin            
-                wbs3_ack_o <= 1'bz;
-                wbs3_dat_o <= 32'bz;
+            READY: begin
+                if (strobe & ~b3_busy) 
+                    if (wbs3_we_i)
+                        next_state <= WRITE_ACK;
+                    else    
+                        next_state <= READ_ACK;
+                else if (strobe & b3_busy)
+                    if (wbs3_we_i)
+                        next_state <= READY;
+                    else    
+                        next_state <= READ_ACK;
+                else
+                    next_state <= READY;
             end
-            READ_IN_PROCESS: begin               
-                wbs3_ack_o <= 1'bz;
-                wbs3_dat_o <= 32'bz;
+            READ_ACK: begin
+                if (~b3_busy) 
+                    next_state <= READY;
+                else
+                    next_state <= READ_ACK;
             end
-            WRITEBACK: begin              
-                wbs3_dat_o <= per3_dat_o;
-                wbs3_ack_o <= 1;
+            WRITE_ACK: begin
+                next_state <= READY;
             end
-            WRITE: begin
-                wbs3_dat_o <= per3_dat_o;
-                wbs3_ack_o <= 1;
-            end  
             default: begin
-                wbs3_ack_o <= 1'bz;
-                wbs3_dat_o <= 32'bz;
+                next_state <= READY;
             end
+        endcase
+    end
+    
+    always @(current_state) begin
+        case(current_state)
+        READY: active_reg <= 0;
+        READ_ACK: active_reg <= 1;
+        WRITE_ACK: active_reg <= 1;
+        default:  active_reg <= 0;
         endcase
     end
 

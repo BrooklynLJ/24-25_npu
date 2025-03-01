@@ -45,6 +45,12 @@ output wire wb4_ack_o, wb4_stall_o, wb4_err_o
 
  );
  
+    // Input wires from arbiter for address and data
+    wire [AddressWidth-1:0] address;
+    wire [DataWidth-1:0] dataIn;
+    wire write;
+    // wire to let Arbiter know to stall
+    reg process;
      
     //V unit data
     reg V1write, V2write, V3write;  //v data individual write signals
@@ -71,58 +77,7 @@ output wire wb4_ack_o, wb4_stall_o, wb4_err_o
     
     //Output data
     reg [DataWidth-1:0] dataOut; //final exiting data
- 
-    // b3 wires
-    wire [31:0] b3_adr;
-    wire [31:0] b3_data;
-    wire b3_write;
-    
-    reg [31:0] b3_dataOut;
-    
-    // b4 wires
-    wire [31:0] b4_adr;
-    wire [31:0] b4_data;
-    wire b4_write;
-    
-    reg [31:0] b4_dataOut;
-    
-    //stall wire
-    reg stall;
 
-
- // Local registers for address and data
-    reg [AddressWidth-1:0] address;
-    reg [DataWidth-1:0] dataIn;
-    reg write;
-    
-    wire sel_wb = wb3_stb_i | !wb4_stb_i;
-
-    // Determine which Wishbone interface is active and assign address and data
-    always @(*) begin
-        case (sel_wb) 
-            0: begin 
-                // If B4 is active, use B4 address and data
-                address <= b4_adr;
-                dataIn <= b4_data;
-                write <= b4_write;
-                b4_dataOut <= dataOut;
-            end 
-            1: begin    
-                // If B3 is active, use B3 address and data
-                address <= b3_adr;
-                dataIn <= b3_data;
-                write <= b3_write;
-                b3_dataOut <= dataOut;
-             end
-            default : begin
-                // Default: No active Wishbone interface
-                address <= b3_adr;
-                dataIn <= b3_data;
-                write <= b3_write;
-                b3_dataOut <= dataOut;
-            end
-        endcase
-    end 
 
 always @(*)
     case(address[ControlWidth-1:MemBits])
@@ -135,7 +90,7 @@ always @(*)
             V1write <= 0; V2write <= 0; V3write <= 0;
             M1write <= 0; M2write <= 0; M3write <= 0;
             B1write <= 0; B2write <= 0; B3write <= 0;
-            stall <= 1;
+            process <= write;
             end 
         F1Offset[ControlWidth-1:MemBits] + 
         VOffset[ControlWidth-1:MemBits]: begin //1100
@@ -147,7 +102,7 @@ always @(*)
             V1write <= write; V2write <= 0; V3write <= 0;
             M1write <= 0; M2write <= 0; M3write <= 0;
             B1write <= 0; B2write <= 0; B3write <= 0;
-            stall <= 0;
+            process <= 0;
             end
         F1Offset[ControlWidth-1:MemBits] + 
         MOffset[ControlWidth-1:MemBits]: begin //1200
@@ -159,7 +114,7 @@ always @(*)
             V1write <= 0; V2write <= 0; V3write <= 0;
             M1write <= write; M2write <= 0; M3write <= 0;
             B1write <= 0; B2write <= 0; B3write <= 0;
-            stall <= 0;
+            process <= 0;
             end
         F1Offset[ControlWidth-1:MemBits] + 
         BOffset[ControlWidth-1:MemBits]: begin //1300
@@ -171,7 +126,7 @@ always @(*)
             V1write <= 0; V2write <= 0; V3write <= 0;
             M1write <= 0; M2write <= 0; M3write <= 0;
             B1write <= write; B2write <= 0; B3write <= 0;
-            stall <= 0;
+            process <= 0;
             end
         F2Offset[ControlWidth-1:MemBits]: begin //2000
             dataOut <= MACresult;
@@ -182,7 +137,7 @@ always @(*)
             V1write <= 0; V2write <= 0; V3write <= 0;
             M1write <= 0; M2write <= 0; M3write <= 0;
             B1write <= 0; B2write <= 0; B3write <= 0;
-            stall <= 1;
+            process <= write;
             end
         F2Offset[ControlWidth-1:MemBits] + 
         VOffset[ControlWidth-1:MemBits]: begin //2100
@@ -194,7 +149,7 @@ always @(*)
             V1write <= 0; V2write <= write; V3write <= 0;
             M1write <= 0; M2write <= 0; M3write <= 0;
             B1write <= 0; B2write <= 0; B3write <= 0;
-            stall <= 0;
+            process <= 0;
             end
         F2Offset[ControlWidth-1:MemBits] + 
         MOffset[ControlWidth-1:MemBits]: begin //2200
@@ -206,7 +161,7 @@ always @(*)
             V1write <= 0; V2write <= 0; V3write <= 0;
             M1write <= 0; M2write <= write; M3write <= 0;
             B1write <= 0; B2write <= 0; B3write <= 0;
-            stall <= 0;
+            process <= 0;
             end
         F2Offset[ControlWidth-1:MemBits] + 
         BOffset[ControlWidth-1:MemBits]: begin //2300
@@ -218,7 +173,7 @@ always @(*)
             V1write <= 0; V2write <= 0; V3write <= 0;
             M1write <= 0; M2write <= 0; M3write <= 0;
             B1write <= 0; B2write <= write; B3write <= 0;
-            stall <= 0;
+            process <= 0;
             end
         F3Offset[ControlWidth-1:MemBits]: begin //3000
             dataOut <= MACresult;
@@ -229,7 +184,7 @@ always @(*)
             V1write <= 0; V2write <= 0; V3write <= 0;
             M1write <= 0; M2write <= 0; M3write <= 0;
             B1write <= 0; B2write <= 0; B3write <= 0;
-            stall <= 1;
+            process <= write;
             end
         F3Offset[ControlWidth-1:MemBits] + 
         VOffset[ControlWidth-1:MemBits]: begin //3100
@@ -241,7 +196,7 @@ always @(*)
             V1write <= 0; V2write <= 0; V3write <= write;
             M1write <= 0; M2write <= 0; M3write <= 0;
             B1write <= 0; B2write <= 0; B3write <= 0;
-            stall <= 0;
+            process <= 0;
             end
         F3Offset[ControlWidth-1:MemBits] + 
         MOffset[ControlWidth-1:MemBits]: begin //3200
@@ -253,7 +208,7 @@ always @(*)
             V1write <= 0; V2write <= 0; V3write <= 0;
             M1write <= 0; M2write <= 0; M3write <= write;
             B1write <= 0; B2write <= 0; B3write <= 0;
-            stall <= 0;
+            process <= 0;
             end
         F3Offset[ControlWidth-1:MemBits] + 
         BOffset[ControlWidth-1:MemBits]: begin //3300
@@ -265,7 +220,7 @@ always @(*)
             V1write <= 0; V2write <= 0; V3write <= 0;
             M1write <= 0; M2write <= 0; M3write <= 0;
             B1write <= 0; B2write <= 0; B3write <= write;
-            stall <= 0;
+            process <= 0;
             end
         default: begin 
             dataOut <= 0;
@@ -276,7 +231,7 @@ always @(*)
             V1write <= 0; V2write <= 0; V3write <= 0;
             M1write <= 0; M2write <= 0; M3write <= 0;
             B1write <= 0; B2write <= 0; B3write <= 0;
-            stall <= 0; 
+            process <= 0;
             end
     endcase
 
@@ -318,6 +273,24 @@ B_Unit_3 (reset, clock, B3write, MemAddress, dataIn, B3out);
 LUT_MAC_Module MAC_Unit (Mout, Bout, dataIn, Exception, Overflow, Underflow, MACresult);
 
 
+// b3 wires
+    wire [31:0] b3_adr;
+    wire [31:0] b3_dataIn;
+    wire b3_write;
+    wire b3_active;
+    wire b3_busy;
+    
+    wire [31:0] b3_dataOut;
+    
+    // b4 wires
+    wire [31:0] b4_adr;
+    wire [31:0] b4_dataIn;
+    wire b4_write;
+    wire b4_active;
+    wire b4_busy;
+    
+    wire [31:0] b4_dataOut;
+
   // Instantiate WB3_Interface
     WB3_Interface wb3_intf (
         .wb3_clk_i(clock),
@@ -331,9 +304,10 @@ LUT_MAC_Module MAC_Unit (Mout, Bout, dataIn, Exception, Overflow, Underflow, MAC
         .wbs3_ack_o(wb3_ack_o),
         .wbs3_dat_o(wb3_dat_o),
         
-        .stall(stall),
+        .b3_active(b3_active),
+        .b3_busy(b3_busy),
         .b3_int_address(b3_adr),
-        .b3_int_dataIn(b3_data),
+        .b3_int_dataIn(b3_dataIn),
         .b3_int_write(b3_write),
         .per3_dat_o(b3_dataOut)
     );
@@ -352,11 +326,39 @@ LUT_MAC_Module MAC_Unit (Mout, Bout, dataIn, Exception, Overflow, Underflow, MAC
         .wbs4_stall_o(wb4_stall_o),
         .wbs4_dat_o(wb4_dat_o),
         
-        .stall(stall),
+        .b4_active(b4_active),
+        .b4_busy(b4_busy),
         .b4_int_address(b4_adr),
-        .b4_int_dataIn(b4_data),
+        .b4_int_dataIn(b4_dataIn),
         .b4_int_write(b4_write),
         .per4_dat_o(b4_dataOut)
+    );
+    
+    LUT_Arbiter #(
+    .WAIT_TIME(4)
+    ) lut_arb (
+        .clock(clock),
+        .reset(reset),
+        
+        .b3_active(b3_active),
+        .b3_busy(b3_busy),
+        .b3_adr(b3_adr),
+        .b3_dataIn(b3_dataIn),
+        .b3_write(b3_write),
+        .b3_dataOut(b3_dataOut),
+        
+        .b4_active(b4_active),
+        .b4_busy(b4_busy),
+        .b4_adr(b4_adr),
+        .b4_dataIn(b4_dataIn),
+        .b4_write(b4_write),
+        .b4_dataOut(b4_dataOut),
+        
+        .address(address),
+        .dataIn(dataIn),
+        .write(write),
+        .process(process),
+        .dataOut(dataOut)
     );
 
 
