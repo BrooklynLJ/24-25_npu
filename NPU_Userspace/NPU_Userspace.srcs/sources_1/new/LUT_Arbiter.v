@@ -42,7 +42,7 @@ module LUT_Arbiter #(parameter
     );
     
     // State definitions
-    localparam [1:0] FREE = 2'd0, PROCESSING = 2'd1, WAIT_READ = 2'd2;
+    localparam [1:0] FREE = 2'd0, PROCESSING = 2'd1, WAIT_READ = 2'd2, READ = 2'd3;
     reg [1:0] current_state, next_state;
     reg [2:0] counter;
     
@@ -55,18 +55,20 @@ module LUT_Arbiter #(parameter
     reg [AddressWidth-1:0] address_reg;
     reg [DataWidth-1:0] dataIn_reg;
     reg write_reg;
+    reg [DataWidth-1:0] wait_reg;
     reg [DataWidth-1:0] dataOut_reg;
     
     //set outputs to passthrough or register
-    wire processing = current_state == PROCESSING;
-    wire wait_read = current_state == WAIT_READ;
-    assign address = processing ? address_reg : (sel_wb ? b3_adr : b4_adr);
-    assign dataIn = processing ? dataIn_reg : (sel_wb ? b3_dataIn : b4_dataIn);
-    assign write = processing ? write_reg : (sel_wb ? b3_write : b4_write);
-    assign b3_busy = processing ? 1 : (sel_wb ? 0 : 1);
-    assign b4_busy = processing ? 1 : (sel_wb ? 1 : 0);
-    assign b3_dataOut = wait_read ? dataOut_reg : dataOut;
-    assign b4_dataOut = wait_read ? dataOut_reg : dataOut;
+    reg processing_flag;
+    reg read_flag;
+    wire write_in = sel_wb ? b3_write : b4_write;
+    assign address = processing_flag ? address_reg : (sel_wb ? b3_adr : b4_adr);
+    assign dataIn = processing_flag ? dataIn_reg : (sel_wb ? b3_dataIn : b4_dataIn);
+    assign write = processing_flag ? write_reg : write_in;
+    assign b3_busy = processing_flag ? 1 : (sel_wb ? 0 : 1);
+    assign b4_busy = processing_flag ? 1 : (sel_wb ? 1 : 0);
+    assign b3_dataOut = read_flag ? dataOut_reg : dataOut;
+    assign b4_dataOut = read_flag ? dataOut_reg : dataOut;
 
     
     //counter logic
@@ -98,16 +100,25 @@ module LUT_Arbiter #(parameter
                 end
             PROCESSING: begin
                 if (counter >= WAIT_TIME)
-                    next_state <= WAIT_READ;
+                    if (~write_in & strobe)
+                        next_state <= READ;
+                    else
+                        next_state <= WAIT_READ;
                 else
                     next_state <= PROCESSING;
                 end
             WAIT_READ: begin
-                if (~write & strobe)
-                    next_state <= FREE;
+                if (~write_in & strobe)
+                    next_state <= READ;
                 else
                     next_state <= WAIT_READ;
                 end
+            READ: begin
+                if (process == 1 & strobe)
+                    next_state <= PROCESSING;
+                else
+                    next_state <= FREE;
+            end
             default:
                 next_state <= FREE;
         endcase
@@ -121,26 +132,47 @@ module LUT_Arbiter #(parameter
                 address_reg <= 32'b0;
                 dataIn_reg <= 32'b0;
                 write_reg <= 32'b0;
+                wait_reg <= 32'b0;
                 dataOut_reg <= 32'b0;
+                processing_flag <= 1'b0;
+                read_flag <= 1'b0;
             end
             PROCESSING:begin
                 // If B3 was active, latch B3 address and data, otherwise b4
                 address_reg <= sel_wb ? b3_adr : b4_adr;
                 dataIn_reg <= sel_wb ? b3_dataIn : b4_dataIn;
                 write_reg <= sel_wb ? b3_write : b4_write;
+                wait_reg <= 32'b0;
                 dataOut_reg <= 32'b0;
+                processing_flag <= 1'b1;
+                read_flag <= 1'b0;
             end
             WAIT_READ:begin
                 address_reg <= 32'b0;
                 dataIn_reg <= 32'b0;
                 write_reg <= 32'b0;
-                dataOut_reg <= dataOut;
+                wait_reg <= dataOut;
+                dataOut_reg <= 32'b0;
+                processing_flag <= 1'b0;
+                read_flag <= 1'b0;
+            end
+            READ:begin
+                address_reg <= 32'b0;
+                dataIn_reg <= 32'b0;
+                write_reg <= 32'b0;
+                wait_reg <= 32'b0;
+                dataOut_reg <= processing_flag ? dataOut : wait_reg;
+                processing_flag <= 1'b0;
+                read_flag <= 1'b1;
             end
             default: begin
                 address_reg <= 32'b0;
                 dataIn_reg <= 32'b0;
                 write_reg <= 32'b0;
+                wait_reg <= 32'b0;
                 dataOut_reg <= 32'b0;
+                processing_flag <= 1'b0;
+                read_flag <= 1'b0;
             end
         endcase
     end

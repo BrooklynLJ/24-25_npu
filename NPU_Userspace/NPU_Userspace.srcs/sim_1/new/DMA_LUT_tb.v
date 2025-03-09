@@ -68,6 +68,7 @@ TopLevel UUT(
 //wire [31:0] addressReg = UUT.LUT.lut_arb.address_reg;
 //wire [31:0] dataInReg = UUT.LUT.lut_arb.dataIn_reg;
 //wire writeReg = UUT.LUT.lut_arb.write_reg;
+//wire [31:0] waitReg = UUT.LUT.lut_arb.wait_reg;
 //wire [31:0] dataOutReg = UUT.LUT.lut_arb.dataOut_reg;
 
 //wire [31:0] address = UUT.LUT.address;
@@ -163,20 +164,36 @@ initial begin
     #30
     
     // Start the DMA Config Operation
+    //Write
     B3_dma_config(32'h00000000, 32'h00000004, 32'h30000400, 32'h50001000); // Example arguments
-    #250
+    #100
+    //Read 
+    B3_dma_config(32'h00000000, 32'h00000004, 32'h50001000, 32'h30000500); // Example arguments
+    #100
     
     // Start the DMA Config Operation
+    //write
     B3_dma_config(32'h00000000, 32'h00000004, 32'h30000404, 32'h50001000); // Example arguments
-    #250
+    #100
+    //Read 
+    B3_dma_config(32'h00000000, 32'h00000004, 32'h50001000, 32'h30000504); // Example arguments
+    #100
     
     // Start the DMA Config Operation
+    //write
     B3_dma_config(32'h00000000, 32'h00000004, 32'h30000408, 32'h50001000); // Example arguments
-    #250
+    #100
+    //Read 
+    B3_dma_config(32'h00000000, 32'h00000004, 32'h50001000, 32'h30000508); // Example arguments
+    #100
     
     // Start the DMA Config Operation
+    //write
     B3_dma_config(32'h00000000, 32'h00000004, 32'h3000040c, 32'h50001000); // Example arguments
-    #250
+    #100
+    //Read 
+    B3_dma_config(32'h00000000, 32'h00000004, 32'h50001000, 32'h3000050c); // Example arguments
+    #100
     
     
     $stop;
@@ -218,14 +235,14 @@ task wb_send_LUT(input [31:0] addr, input [31:0] data);
         // Write to the Length Register
         wbs_adr_i = addr; // Length register address
         wbs_dat_i = data;
-        #20; // Wait for the transaction to complete
+        #10; // Wait for the transaction to complete
         wbs_we_i = 0; // Write operation
         wbs_sel_i = 4'b1111; // 32 bits activated 
         
         // Write to the Length Register
         wbs_adr_i = addr; // Length register address
         wbs_dat_i = 32'b0;
-        #60;
+        #50;
 
         // End Wishbone Cycle
         //i_wb_cyc = 0;
