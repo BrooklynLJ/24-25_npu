@@ -41,7 +41,10 @@ input wire [AddressWidth-1:0] wb4_adr_i,
 input wire [(DataWidth/8)-1:0] wb4_sel_i,
 input wire [DataWidth-1:0] wb4_dat_i,
 output wire [DataWidth-1:0] wb4_dat_o,
-output wire wb4_ack_o, wb4_stall_o, wb4_err_o
+output wire wb4_ack_o, wb4_stall_o, wb4_err_o,
+
+//Error Diagnostic Wires
+output wire Exception, Invalid, Overflow, Underflow
 
  );
  

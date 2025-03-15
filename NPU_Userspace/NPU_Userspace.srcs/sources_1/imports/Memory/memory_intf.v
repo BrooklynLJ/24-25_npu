@@ -66,7 +66,6 @@ output wire wb4_ack_o, wb4_stall_o, wb4_err_o
     
     wire [31:0] b4_dataOut;
     
-    wire b4_active;
     wire sel_wb = b3_active | !(b4_active);
     
     wire [DataWidth-1:0] dataOut; //final exiting data

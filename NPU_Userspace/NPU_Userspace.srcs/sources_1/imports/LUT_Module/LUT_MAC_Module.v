@@ -17,7 +17,7 @@ output wire [DataWidth-1:0] result
 );
 
 wire [DataWidth-1:0] multResult;
-wire Mult_Exception, Overflow, Underflow, Add_Exception;
+wire Mult_Exception, Add_Exception;
 
 FloatingMultiplication multiplier(X_value, M_value, Mult_Exception, Overflow, Underflow, multResult);
 FloatingAddition adder(multResult, B_value, Add_Exception, result);

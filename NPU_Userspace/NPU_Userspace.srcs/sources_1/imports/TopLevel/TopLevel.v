@@ -1,4 +1,5 @@
 `timescale 1ns / 1ps
+`include "defines.v"
 //////////////////////////////////////////////////////////////////////////////////
 // Company: Team 08
 // Engineer: Ben McDaniel, Josh Schrock
@@ -46,20 +47,17 @@ module TopLevel #(
     input  wire [127:0] la_oenb,
 
 
-
-
-
 // TODO- Understand and implement these
 //    // IOs
-//    input  [`MPRJ_IO_PADS-1:0] io_in,
-//    output [`MPRJ_IO_PADS-1:0] io_out,
-//    output [`MPRJ_IO_PADS-1:0] io_oeb,
+    input wire [`MPRJ_IO_PADS-1:0] io_in,
+    output wire [`MPRJ_IO_PADS-1:0] io_out,
+    output wire [`MPRJ_IO_PADS-1:0] io_oeb,
 
     // Analog (direct connection to GPIO pad---use with caution)
     // Note that analog I/O is not available on the 7 lowest-numbered
     // GPIO pads, and so the analog_io indexing is offset from the
     // GPIO indexing by 7 (also upper 2 GPIOs do not have analog_io).
-//    inout [`MPRJ_IO_PADS-10:0] analog_io,
+    inout wire [`MPRJ_IO_PADS-10:0] analog_io,
 
 
 //Temp def of IOs, REPLACE WITH ABOVE
@@ -69,10 +67,7 @@ module TopLevel #(
     input wire user_clock2,
 
     // User maskable interrupt signals
-    output wire [2:0] user_irq,
-    
-    input wire sd_miso_i, sd_card_detect_i, sd_bus_grant_i, // whether or not we can use the SPI port
-    input wire [31:0] usr_dma_ints_i    //DMA interrupts
+    output wire [2:0] user_irq
 );
 
 //Assign Address Space
@@ -98,15 +93,20 @@ localparam [7:0] ADDR_MEMORY = 8'h30,
    wire usr_wb_err;
    assign usr_wb_adr[1:0] = 2'b00;
    
-   //DMA interrupts
-   wire usr_dma_int_o;
+   //Set unused wires to 0
+   assign la_data_out[127:4] = 0;
+   assign io_oeb = 0;
+   assign analog_io = 0;
+   assign io_out[`MPRJ_IO_PADS-1:3] = 0;
+   assign user_irq[2:1] = 0;
    
    //SD wires
-    wire sd_cs_n_o, sd_sck_o, sd_mosi_o;
-    //wire sd_miso_i, sd_card_detect_i;
     wire sd_int_o;
 	//wire sd_bus_grant_i; // whether or not we can use the SPI port
 	wire [31:0] sd_debug_o; // wires for debugging sd
+	
+	//DMA wires
+	wire [31:0] usr_dma_ints_i = 0;    //no DMA interrupts for now
 	
 	//Assign Strobes for Wishbone
     //Management Strobes (B3, from CORE)
@@ -134,17 +134,18 @@ assign usr_wb_ack = sd_ack ? sd_ack : 1'bz;
 assign usr_wb_stall = sd_stb ? sd_stall : 1'bz;
 assign usr_wb_dat_mi = sd_stb ? sd_data : 32'hz;
 pulldown (usr_wb_stall);
-    
+pulldown (usr_wb_ack);
+//pulldown (usr_wb_dat_mi[31:0]);
 
-
+ 
 //Internal Module Defs
 
-
-UserSpaceWBSYSCON SYSCON(
-    .CLK_IN(user_clock2),
-    .Reset(usr_wb_rst),
-    .WB_CLK(usr_wb_clk)
-);
+// Remove Syscon for testing for now
+//UserSpaceWBSYSCON SYSCON(
+//    .CLK_IN(user_clock2),
+//    .Reset(usr_wb_rst),
+//    .WB_CLK(usr_wb_clk)
+//);
 
 zipdma DMA(
 
@@ -165,7 +166,9 @@ zipdma DMA(
    .i_mwb_data(usr_wb_dat_mi),
    .i_mwb_err(usr_wb_err),
    .i_dev_ints(usr_dma_ints_i),
-   .o_interrupt(usr_dma_int_o)
+
+//Interrupt to CPU
+   .o_interrupt(user_irq[0])
 );
 
 
@@ -206,13 +209,13 @@ sdspi SD(
    .o_wb_data(sd_data),
    
 //SD etc
-    .o_cs_n(sd_cs_n_o),
-    .o_sck(sd_sck_o), 
-    .o_mosi(sd_mosi_o),
-    .i_miso(sd_miso_i), 
-    .i_card_detect(sd_card_detect_i),
+    .o_cs_n(io_out[0]), //padframe output
+    .o_sck(io_out[1]), //padframe output
+    .o_mosi(io_out[2]), //padframe output
+    .i_miso(io_in[3]), //padframe input
+    .i_card_detect(io_in[4]), //padframe input
     .o_int(sd_int_o),
-	.i_bus_grant(sd_bus_grant_i),
+	.i_bus_grant(io_in[5]), //padframe input
 	.o_debug(sd_debug_o)
 );
 
@@ -250,8 +253,10 @@ LUT_Module LUT(
 .wb4_sel_i(usr_wb_sel),
 .wb4_dat_i(usr_wb_dat_mo),
 .wb4_dat_o(usr_wb_dat_mi),
-.wb4_ack_o(usr_wb_ack), .wb4_stall_o(usr_wb_stall), .wb4_err_o(usr_wb_err)
+.wb4_ack_o(usr_wb_ack), .wb4_stall_o(usr_wb_stall), .wb4_err_o(usr_wb_err),
 
+//Error Diagnostic Wires
+.Exception(la_data_out[0]), .Invalid(la_data_out[1]), .Overflow(la_data_out[2]), .Underflow(la_data_out[3])
 );
 
 
