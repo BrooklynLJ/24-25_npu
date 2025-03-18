@@ -1,5 +1,5 @@
 `timescale 1ns / 1ps
-`define HALF_CYCLE 30
+`define HALF_CYCLE 5
 //////////////////////////////////////////////////////////////////////////////////
 // Company: Team 08
 // Engineer: Josh Schrock
@@ -69,6 +69,24 @@ TopLevel UUT(
 //wire [2:0] MemARBcounter = UUT.Mem.mem_arb.counter;
 //wire enable = UUT.Mem.mem_en;
 //wire active = UUT.Mem.mem_arb.strobe;
+
+wire [31:0] addressReg = UUT.LUT.lut_arb.address_reg;
+wire [31:0] dataInReg = UUT.LUT.lut_arb.dataIn_reg;
+wire writeReg = UUT.LUT.lut_arb.write_reg;
+wire [31:0] waitReg = UUT.LUT.lut_arb.wait_reg;
+wire [31:0] dataOutReg = UUT.LUT.lut_arb.dataOut_reg;
+
+wire [31:0] address = UUT.LUT.address;
+wire [31:0] dataIn = UUT.LUT.dataIn;
+wire [31:0] dataOut = UUT.LUT.dataOut;
+wire write = UUT.LUT.write;
+wire process = UUT.LUT.process;
+wire selwb = UUT.LUT.lut_arb.sel_wb;
+wire [2:0] B3curState = UUT.LUT.wb3_intf.current_state;
+wire [2:0] B3nextState = UUT.LUT.wb3_intf.next_state;
+wire [2:0] ARBcurState = UUT.LUT.lut_arb.current_state;
+wire [2:0] ARBnextState = UUT.LUT.lut_arb.next_state;
+wire [2:0] ARBcounter = UUT.LUT.lut_arb.counter;
 
 //wire Mcyc = UUT.usr_wb_cyc;
 //wire Mstb = UUT.usr_wb_stb;

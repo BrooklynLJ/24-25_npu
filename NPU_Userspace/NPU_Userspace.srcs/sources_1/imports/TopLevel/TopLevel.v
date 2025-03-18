@@ -110,15 +110,94 @@ localparam [7:0] ADDR_MEMORY = 8'h30,
 	
 	//Assign Strobes for Wishbone
     //Management Strobes (B3, from CORE)
-    wire mem3_stb = (wbs_stb_i)&&(wbs_adr_i[31:24]==ADDR_MEMORY);
-    wire dma_stb = (wbs_stb_i)&&(wbs_adr_i[31:24]==ADDR_DMA);
-    wire lut3_stb = (wbs_stb_i)&&(wbs_adr_i[31:24]==ADDR_LUT);
+    reg mem3_stb;
+    reg dma_stb;
+    reg lut3_stb;
+        
+    always @(*)
+        case(wbs_adr_i[31:24])
+        ADDR_MEMORY: begin
+            mem3_stb <= wbs_stb_i;
+            dma_stb <= 0;
+            lut3_stb <= 0;
+            end
+        ADDR_DMA: begin
+            mem3_stb <= 0;
+            dma_stb <= wbs_stb_i;
+            lut3_stb <= 0;
+            end 
+        ADDR_LUT: begin
+            mem3_stb <= 0;
+            dma_stb <= 0;
+            lut3_stb <= wbs_stb_i;
+            end 
+        default: begin
+            mem3_stb <= 0;
+            dma_stb <= 0;
+            lut3_stb <= 0;
+            end 
+        endcase
+            
+//    wire mem3_stb = (wbs_stb_i)&&(wbs_adr_i[31:24]==ADDR_MEMORY);
+//    wire dma_stb = (wbs_stb_i)&&(wbs_adr_i[31:24]==ADDR_DMA);
+//    wire lut3_stb = (wbs_stb_i)&&(wbs_adr_i[31:24]==ADDR_LUT);
     //Userspace Strobes (B4, from DMA)
-    wire mem4_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_MEMORY);
-    wire lut4_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_LUT);
-    wire memory_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_MEMORY);
-    wire sd_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_SD);
-    wire synaptic_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_SYNAPTIC);
+        reg mem4_stb;
+        reg lut4_stb;
+        reg memory_stb;
+        reg sd_stb;
+        reg synaptic_stb;
+        
+        always @(*)
+        case(usr_wb_adr[31:24])
+        ADDR_MEMORY: begin
+            mem4_stb <= usr_wb_stb;
+            lut4_stb <= 0;
+            memory_stb <= 0;
+            sd_stb <= 0;
+            synaptic_stb <= 0;
+            end
+        ADDR_LUT: begin
+            mem4_stb <= 0;
+            lut4_stb <= usr_wb_stb;
+            memory_stb <= 0;
+            sd_stb <= 0;
+            synaptic_stb <= 0;
+            end 
+        ADDR_MEMORY: begin
+            mem4_stb <= 0;
+            lut4_stb <= 0;
+            memory_stb <= usr_wb_stb;
+            sd_stb <= 0;
+            synaptic_stb <= 0;
+            end 
+        ADDR_SD: begin
+            mem4_stb <= 0;
+            lut4_stb <= 0;
+            memory_stb <= 0;
+            sd_stb <= usr_wb_stb;
+            synaptic_stb <= 0;
+            end 
+        ADDR_SYNAPTIC: begin
+            mem4_stb <= 0;
+            lut4_stb <= 0;
+            memory_stb <= 0;
+            sd_stb <= 0;
+            synaptic_stb <= usr_wb_stb;
+            end  
+        default: begin
+            mem4_stb <= 0;
+            lut4_stb <= 0;
+            memory_stb <= 0;
+            sd_stb <= 0;
+            synaptic_stb <= 0;
+            end 
+        endcase
+//    wire mem4_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_MEMORY);
+//    wire lut4_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_LUT);
+//    wire memory_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_MEMORY);
+//    wire sd_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_SD);
+//    wire synaptic_stb = (usr_wb_stb)&&(usr_wb_adr[31:24]==ADDR_SYNAPTIC);
     
 //Bad High Z Module Fixes for DMA
 wire dma_ack;
