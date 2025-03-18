@@ -58,14 +58,28 @@ module Memory_Arbiter #(parameter
     reg [DataWidth-1:0] dataOut_reg;
     
     //set outputs to passthrough or register
-    wire processing = current_state == PROCESSING;
-    assign address = processing ? address_reg : (sel_wb ? b3_adr : b4_adr);
-    assign dataIn = processing ? dataIn_reg : (sel_wb ? b3_dataIn : b4_dataIn);
-    assign write = processing ? write_reg : (sel_wb ? b3_write : b4_write);
-    assign b3_busy = processing ? 1 : (sel_wb ? 0 : 1);
-    assign b4_busy = processing ? 1 : (sel_wb ? 1 : 0);
+    reg processing_flag;
+    wire [31:0] address_in = sel_wb ? b3_adr : b4_adr;
+    wire [31:0] data_in = sel_wb ? b3_dataIn : b4_dataIn;
+    wire write_in = sel_wb ? b3_write : b4_write;
+    assign address = processing_flag ? address_reg : address_in;
+    assign dataIn = processing_flag ? dataIn_reg : data_in;
+    assign write = processing_flag ? write_reg : write_in;
+    assign b3_busy = processing_flag ? 1 : (sel_wb ? 0 : 1);
+    assign b4_busy = processing_flag ? 1 : (sel_wb ? 1 : 0);
     assign b3_dataOut = dataOut;
     assign b4_dataOut = dataOut;
+    
+    always @ (posedge clock)
+        if (reset) begin
+            address_reg <= 32'b0;
+            dataIn_reg <= 32'b0;
+            write_reg <= 1'b0;
+        end else if (!processing_flag) begin
+            address_reg <= address_in;
+            dataIn_reg <= data_in;
+            write_reg <= write_in;
+        end
 
     
     //counter logic
@@ -90,7 +104,7 @@ module Memory_Arbiter #(parameter
     always @(*) begin
         case (current_state)
             FREE: begin 
-                if (process != 0 & strobe)
+                if (process == 1 & strobe)
                     next_state <= PROCESSING;
                 else
                     next_state <= FREE;
@@ -111,23 +125,26 @@ module Memory_Arbiter #(parameter
         case(current_state)
             FREE: begin
                 // Free
-                address_reg <= 32'b0;
-                dataIn_reg <= 32'b0;
-                write_reg <= 32'b0;
-                dataOut_reg <= 32'b0;
+//                address_reg <= 32'b0;
+//                dataIn_reg <= 32'b0;
+//                write_reg <= 32'b0;
+//                dataOut_reg <= 32'b0;
+                processing_flag <= 1'b0;
             end
             PROCESSING:begin
                 // If B3 was active, latch B3 address and data, otherwise b4
-                address_reg <= sel_wb ? b3_adr : b4_adr;
-                dataIn_reg <= sel_wb ? b3_dataIn : b4_dataIn;
-                write_reg <= sel_wb ? b3_write : b4_write;
-                dataOut_reg <= 32'b0;
+//                address_reg <= sel_wb ? b3_adr : b4_adr;
+//                dataIn_reg <= sel_wb ? b3_dataIn : b4_dataIn;
+//                write_reg <= sel_wb ? b3_write : b4_write;
+//                dataOut_reg <= 32'b0;
+                processing_flag <= 1'b1;
             end
             default: begin
-                address_reg <= 32'b0;
-                dataIn_reg <= 32'b0;
-                write_reg <= 32'b0;
-                dataOut_reg <= 32'b0;
+//                address_reg <= 32'b0;
+//                dataIn_reg <= 32'b0;
+//                write_reg <= 32'b0;
+//                dataOut_reg <= 32'b0;
+                processing_flag <= 1'b0;
             end
         endcase
     end
