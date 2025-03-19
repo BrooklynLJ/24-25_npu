@@ -11,7 +11,7 @@
 
 
 module LUT_Arbiter #(parameter 
-    WAIT_TIME = 4,
+    WAIT_TIME = 1,
     AddressWidth=32, 
     DataWidth=32
     )(
@@ -157,52 +157,27 @@ module LUT_Arbiter #(parameter
         case(current_state)
             FREE: begin
                 // Free
-//                address_reg <= 32'b0;
-//                dataIn_reg <= 32'b0;
-//                write_reg <= 32'b0;
-//                wait_reg <= 32'b0;
-//                dataOut_reg <= 32'b0;
                 processing_flag <= 1'b0;
                 wait_flag <= 1'b0;
                 read_flag <= 1'b0;
             end
             PROCESSING:begin
                 // If B3 was active, latch B3 address and data, otherwise b4
-//                address_reg <= address_in;
-//                dataIn_reg <= data_in;
-//                write_reg <= write_in;
-//                wait_reg <= 32'b0;
-//                dataOut_reg <= 32'b0;
                 processing_flag <= 1'b1;
                 wait_flag <= 1'b0;
                 read_flag <= 1'b0;
             end
             WAIT_READ:begin
-//                address_reg <= 32'b0;
-//                dataIn_reg <= 32'b0;
-//                write_reg <= 32'b0;
-//                wait_reg <= dataOut;
-//                dataOut_reg <= 32'b0;
                 processing_flag <= 1'b0;
                 wait_flag <= 1'b1;
                 read_flag <= 1'b0;
             end
             READ:begin
-//                address_reg <= 32'b0;
-//                dataIn_reg <= 32'b0;
-//                write_reg <= 32'b0;
-//                wait_reg <= 32'b0;
-//                dataOut_reg <= processing_flag ? dataOut : wait_reg;
                 processing_flag <= 1'b0;
                 wait_flag <= 1'b0;
                 read_flag <= 1'b1;
             end
             default: begin
-//                address_reg <= 32'b0;
-//                dataIn_reg <= 32'b0;
-//                write_reg <= 32'b0;
-//                wait_reg <= 32'b0;
-//                dataOut_reg <= 32'b0;
                 processing_flag <= 1'b0;
                 wait_flag <= 1'b0;
                 read_flag <= 1'b0;

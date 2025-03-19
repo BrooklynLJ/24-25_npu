@@ -53,53 +53,6 @@ TopLevel UUT(
     .user_irq(user_irq)
 );
 
-//wire [31:0] Memaddress = UUT.Mem.address;
-//wire [31:0] MemdataIn = UUT.Mem.dataIn;
-//wire [31:0] MemdataOut = UUT.Mem.dataOut;
-//wire [31:0] Memaddressb3 = UUT.Mem.b3_adr;
-//wire [31:0] MemdataInb3 = UUT.Mem.b3_dataIn;
-//wire [31:0] MemdataOutb3 = UUT.Mem.b3_dataOut;
-//wire Memwrite = UUT.Mem.write;
-//wire Memprocess = UUT.Mem.process;
-//wire Memselwb = UUT.Mem.mem_arb.sel_wb;
-//wire [2:0] MemB4curState = UUT.Mem.wb3_intf.current_state;
-//wire [2:0] MemB4nextState = UUT.Mem.wb3_intf.next_state;
-//wire [2:0] MemARBcurState = UUT.Mem.mem_arb.current_state;
-//wire [2:0] MemARBnextState = UUT.Mem.mem_arb.next_state;
-//wire [2:0] MemARBcounter = UUT.Mem.mem_arb.counter;
-//wire enable = UUT.Mem.mem_en;
-//wire active = UUT.Mem.mem_arb.strobe;
-
-wire [31:0] addressReg = UUT.LUT.lut_arb.address_reg;
-wire [31:0] dataInReg = UUT.LUT.lut_arb.dataIn_reg;
-wire writeReg = UUT.LUT.lut_arb.write_reg;
-wire [31:0] waitReg = UUT.LUT.lut_arb.wait_reg;
-wire [31:0] dataOutReg = UUT.LUT.lut_arb.dataOut_reg;
-
-wire [31:0] address = UUT.LUT.address;
-wire [31:0] dataIn = UUT.LUT.dataIn;
-wire [31:0] dataOut = UUT.LUT.dataOut;
-wire write = UUT.LUT.write;
-wire process = UUT.LUT.process;
-wire selwb = UUT.LUT.lut_arb.sel_wb;
-wire [2:0] B3curState = UUT.LUT.wb3_intf.current_state;
-wire [2:0] B3nextState = UUT.LUT.wb3_intf.next_state;
-wire [2:0] ARBcurState = UUT.LUT.lut_arb.current_state;
-wire [2:0] ARBnextState = UUT.LUT.lut_arb.next_state;
-wire [2:0] ARBcounter = UUT.LUT.lut_arb.counter;
-
-//wire Mcyc = UUT.usr_wb_cyc;
-//wire Mstb = UUT.usr_wb_stb;
-//wire Mwe = UUT.usr_wb_we;
-//wire Mack = UUT.usr_wb_ack;  
-//wire Mstall = UUT.usr_wb_stall; 
-//wire [31:0] Madr = UUT.usr_wb_adr;
-//wire [31:0] Mdati = UUT.usr_wb_dat_mi;
-//wire [31:0] Mdato = UUT.usr_wb_dat_mo;
-//wire [3:0] Msel = UUT.usr_wb_sel;
-//wire Merr = UUT.usr_wb_err;
-
-
 always #(`HALF_CYCLE) wb_clk_i=~wb_clk_i;
 
 initial begin
@@ -129,7 +82,7 @@ initial begin
     
     #(`HALF_CYCLE + 1) //artificial delay
     
-    #(`HALF_CYCLE*2)
+    #(`HALF_CYCLE*30)
     wb_rst_i = 0;
     io_in[4] = 1; //SD i_card_detect
     io_in[5] = 1; //SD i_bus_grant
@@ -282,7 +235,7 @@ task wb_send_LUT(input [31:0] addr, input [31:0] data);
         wbs_sel_i = 4'b1111; // 32 bits activated 
         wbs_adr_i = addr; // address
         wbs_dat_i = 32'b0; // data
-        #(`HALF_CYCLE*10);
+        #(`HALF_CYCLE*6);
 
         // End Wishbone Cycle
         wbs_stb_i = 0;

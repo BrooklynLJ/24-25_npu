@@ -337,9 +337,7 @@ LUT_MAC_Module MAC_Unit (Mout, Bout, dataIn, Exception, Overflow, Underflow, MAC
         .per4_dat_o(b4_dataOut)
     );
     
-    LUT_Arbiter #(
-    .WAIT_TIME(4)
-    ) lut_arb (
+    LUT_Arbiter lut_arb (
         .clock(clock),
         .reset(reset),
         

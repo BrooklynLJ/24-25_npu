@@ -12,18 +12,22 @@ module FloatingCompare (input [31:0]A,
     always @(*) begin
         // compare signs
         if (A[31] != B[31])
-            result = ~A[31];  // A is positive (0) -> A >= B -> result = 1
+            result <= ~A[31];  // A is positive (0) -> A >= B -> result = 1
 
         // compare exponents
         else begin
             if (A[30:23] != B[30:23]) begin
-                result = (A[30:23] > B[30:23]) ? 1'b1 : 1'b0;  // A has bigger exponent than B, so it is bigger
-                if (A[31]) result = ~result;  // but if A is negative (1), bigger exponent means smaller number
+                if (A[31])
+                    result <= (A[30:23] > B[30:23]) ? 1'b0 : 1'b1;  // B has bigger exponent than A, so it is bigger
+                else
+                    result <= (A[30:23] > B[30:23]) ? 1'b1 : 1'b0;  // A has bigger exponent than B, so it is bigger
             end
             // compare mantissas
             else begin
-                result = (A[22:0] > B[22:0]) ? 1'b1 : 1'b0;  // A has bigger mantissa than B, so it is bigger
-                if (A[31]) result = ~result;  // but if A is negative (1), bigger mantissa means smaller number
+                if (A[31])
+                    result <= (A[22:0] > B[22:0]) ? 1'b0 : 1'b1;  // B has bigger mantissa than A, so it is bigger
+                else
+                    result <= (A[22:0] > B[22:0]) ? 1'b1 : 1'b0;  // A has bigger mantissa than B, so it is bigger
             end
         end
     end

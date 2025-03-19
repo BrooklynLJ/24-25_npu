@@ -125,25 +125,13 @@ module Memory_Arbiter #(parameter
         case(current_state)
             FREE: begin
                 // Free
-//                address_reg <= 32'b0;
-//                dataIn_reg <= 32'b0;
-//                write_reg <= 32'b0;
-//                dataOut_reg <= 32'b0;
                 processing_flag <= 1'b0;
             end
             PROCESSING:begin
                 // If B3 was active, latch B3 address and data, otherwise b4
-//                address_reg <= sel_wb ? b3_adr : b4_adr;
-//                dataIn_reg <= sel_wb ? b3_dataIn : b4_dataIn;
-//                write_reg <= sel_wb ? b3_write : b4_write;
-//                dataOut_reg <= 32'b0;
                 processing_flag <= 1'b1;
             end
             default: begin
-//                address_reg <= 32'b0;
-//                dataIn_reg <= 32'b0;
-//                write_reg <= 32'b0;
-//                dataOut_reg <= 32'b0;
                 processing_flag <= 1'b0;
             end
         endcase
