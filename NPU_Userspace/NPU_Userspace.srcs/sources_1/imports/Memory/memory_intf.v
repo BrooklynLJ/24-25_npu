@@ -52,6 +52,7 @@ output wire wb4_ack_o, wb4_stall_o, wb4_err_o
     wire [31:0] b3_adr;
     wire [31:0] b3_dataIn;
     wire b3_write;
+    wire [3:0] b3_select;
     wire b3_active;
     wire b3_busy;
     
@@ -61,6 +62,7 @@ output wire wb4_ack_o, wb4_stall_o, wb4_err_o
     wire [31:0] b4_adr;
     wire [31:0] b4_dataIn;
     wire b4_write;
+    wire [3:0] b4_select;
     wire b4_active;
     wire b4_busy;
     
@@ -73,6 +75,7 @@ output wire wb4_ack_o, wb4_stall_o, wb4_err_o
     wire [31:0] address;
     wire [DataWidth-1:0] dataIn;
     wire write;
+    wire [3:0] select;
     
     wire process = !write;
     wire mem_en = b3_active | b4_active;
@@ -82,7 +85,7 @@ output wire wb4_ack_o, wb4_stall_o, wb4_err_o
         .addra(address[MemWidth+1:2]),
         .dina(dataIn),
         .douta(dataOut),
-        .wea(write),
+        .wea(select & {write, write, write, write}),  //bitwise and select and write bits
         .ena(mem_en)
     );
     
@@ -105,6 +108,7 @@ output wire wb4_ack_o, wb4_stall_o, wb4_err_o
         .b3_int_address(b3_adr),
         .b3_int_dataIn(b3_dataIn),
         .b3_int_write(b3_write),
+        .b3_int_select(b3_select),
         .per3_dat_o(b3_dataOut)
     );
 
@@ -127,6 +131,7 @@ output wire wb4_ack_o, wb4_stall_o, wb4_err_o
         .b4_int_address(b4_adr),
         .b4_int_dataIn(b4_dataIn),
         .b4_int_write(b4_write),
+        .b4_int_select(b4_select),
         .per4_dat_o(b4_dataOut)
     );
     
@@ -141,6 +146,7 @@ output wire wb4_ack_o, wb4_stall_o, wb4_err_o
         .b3_adr(b3_adr),
         .b3_dataIn(b3_dataIn),
         .b3_write(b3_write),
+        .b3_select(b3_select),
         .b3_dataOut(b3_dataOut),
         
         .b4_active(b4_active),
@@ -148,11 +154,13 @@ output wire wb4_ack_o, wb4_stall_o, wb4_err_o
         .b4_adr(b4_adr),
         .b4_dataIn(b4_dataIn),
         .b4_write(b4_write),
+        .b4_select(b4_select),
         .b4_dataOut(b4_dataOut),
         
         .address(address),
         .dataIn(dataIn),
         .write(write),
+        .select(select),
         .process(process),
         .dataOut(dataOut)
     );

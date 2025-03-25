@@ -39,7 +39,8 @@ module WB4_Interface (
     input wire [31:0] per4_dat_o,
     output wire [31:0] b4_int_address,
     output wire [31:0] b4_int_dataIn,
-    output wire b4_int_write
+    output wire b4_int_write,
+    output wire [3:0] b4_int_select
 );
 
     // State definitions
@@ -55,6 +56,7 @@ module WB4_Interface (
     assign b4_int_address = strobe ? wbs4_adr_i : 32'b0;
     assign b4_int_dataIn = strobe ? wbs4_dat_i : 32'b0;
     assign b4_int_write = strobe ? wbs4_we_i : 1'b0;
+    assign b4_int_select = strobe ? wbs4_sel_i : 4'b0;
     
     //logical control for output wires
     assign wbs4_dat_o = b4_active ? per4_dat_o : 32'bz;

@@ -34,7 +34,8 @@ module WB3_Interface (
     input wire [31:0] per3_dat_o,
     output wire [31:0] b3_int_address,
     output wire [31:0] b3_int_dataIn,
-    output wire b3_int_write
+    output wire b3_int_write,
+    output wire [3:0] b3_int_select
     
 );
     // State definitions
@@ -50,6 +51,7 @@ module WB3_Interface (
     assign b3_int_address = wbs3_adr_i;
     assign b3_int_dataIn = wbs3_dat_i;
     assign b3_int_write = wbs3_we_i;
+    assign b3_int_select = wbs3_sel_i;
     
     //logical control for output wires
     assign wbs3_dat_o = b3_active ? per3_dat_o : 32'bz;

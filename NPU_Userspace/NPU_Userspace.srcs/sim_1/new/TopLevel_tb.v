@@ -268,6 +268,7 @@ endtask
 // Initialized RAM
 task Initialize_Memory();
     begin
+    wbs_sel_i = 4'hf;
 
     wbs_stb_i = 1; wbs_adr_i = 32'h30000100;wbs_we_i= 1; wbs_dat_i = 32'hc1400000; #(`HALF_CYCLE*4)
     wbs_stb_i = 0; #(`HALF_CYCLE*2)
@@ -487,6 +488,8 @@ task Initialize_Memory();
     wbs_stb_i = 0; #(`HALF_CYCLE*2)
     wbs_stb_i = 1; wbs_adr_i = 32'h30000510;wbs_we_i= 1; wbs_dat_i = 32'h00048040; #(`HALF_CYCLE*4)
     wbs_stb_i = 0;
+    
+    wbs_sel_i = 4'hf;
         
     end
 endtask
