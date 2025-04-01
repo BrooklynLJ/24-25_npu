@@ -54,8 +54,8 @@ module WB3_Interface (
     assign b3_int_select = wbs3_sel_i;
     
     //logical control for output wires
-    assign wbs3_dat_o = b3_active ? per3_dat_o : 32'bz;
-    assign wbs3_ack_o = b3_active ? (current_state == WRITE_ACK | (current_state == READ_ACK & ~b3_busy)) : 1'bz;
+    assign wbs3_dat_o = b3_active ? per3_dat_o : 32'b0;
+    assign wbs3_ack_o = b3_active ? (current_state == WRITE_ACK | (current_state == READ_ACK & ~b3_busy)) : 1'b0;
     
     // State transition logic
     always @(posedge wb3_clk_i) begin

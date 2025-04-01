@@ -59,9 +59,9 @@ module WB4_Interface (
     assign b4_int_select = strobe ? wbs4_sel_i : 4'b0;
     
     //logical control for output wires
-    assign wbs4_dat_o = b4_active ? per4_dat_o : 32'bz;
-    assign wbs4_stall_o = b4_active ? b4_busy : 1'bz;
-    assign wbs4_ack_o = b4_active ? (current_state == WRITE_ACK | (current_state == READ_ACK & ~b4_busy)) : 1'bz;
+    assign wbs4_dat_o = b4_active ? per4_dat_o : 32'b0;
+    assign wbs4_stall_o = b4_active ? b4_busy : 1'b0;
+    assign wbs4_ack_o = b4_active ? (current_state == WRITE_ACK | (current_state == READ_ACK & ~b4_busy)) : 1'b0;
     
     // State transition logic
     always @(posedge wb4_clk_i) begin
