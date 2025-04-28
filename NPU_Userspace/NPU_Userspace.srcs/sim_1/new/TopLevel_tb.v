@@ -185,6 +185,7 @@ initial begin
     
     #(`HALF_CYCLE*200)
     
+    wbs_cyc_i = 1;
     wbs_stb_i = 1; wbs_adr_i = 32'h30000700; wbs_we_i= 0; #(`HALF_CYCLE*4)
     wbs_stb_i = 0;#(`HALF_CYCLE*4)
     
