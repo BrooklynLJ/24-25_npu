@@ -45,8 +45,9 @@ input wire [(DataWidth/8)-1:0] wb4_sel_i,
 input wire [DataWidth-1:0] wb4_dat_i,
 output wire [DataWidth-1:0] wb4_dat_o,
 output wire wb4_ack_o, wb4_stall_o, wb4_err_o
-
 );
+
+
 
     // b3 wires
     wire [31:0] b3_adr;
