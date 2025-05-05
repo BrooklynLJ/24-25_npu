@@ -61,8 +61,8 @@ External links can be linked via:
 ### TODOS:
 
 - [] Complete documentation
-- [x] Final report
-- [] Technical part
+- [] Final report
+- [x] Technical part
 
 
 
