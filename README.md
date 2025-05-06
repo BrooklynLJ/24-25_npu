@@ -43,7 +43,7 @@ The Toplevel file contains the connections for all modules. This toplevel can be
 
 ### SD Interface Module - Base Address = 0x30700000
 - Altered from https://github.com/ZipCPU/sdspi
-- Full documentation found [here]()
+- Full documentation found [here](doc/sdspi.pdf)
 - Variable output timing set INITIAL_CLKDIV in header found [here](NPU_Userspace/NPU_Userspace.srcs/sources_1/imports/SD_Card_Interface_Module/sdspi.v)
 - Changed acknowledge timing to work with DMA module
 - Testbench found in simulation folder
