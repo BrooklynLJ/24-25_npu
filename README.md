@@ -52,6 +52,6 @@ The Toplevel file contains the connections for all modules. This toplevel can be
 
 
 ## TODOs
-- [] Complete Synaptic Module
-- [] Ensure interrupts function correctly
-- [] Complete documentation
+- [ ] Complete Synaptic Module
+- [ ] Ensure interrupts function correctly
+- [ ] Complete documentation
