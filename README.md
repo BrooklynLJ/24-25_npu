@@ -1,12 +1,19 @@
 # 24-25_npu
 NeuroProcessor Userspace
 
-### Helpful Documentation:
+### Helpful Links:
 - Userspace toplevel pulled from https://github.com/efabless/caravel/blob/main/verilog/rtl/__user_project_wrapper.v
 - Wishbone B4 https://cdn.opencores.org/downloads/wbspec_b4.pdf
 - Wishbone B3 https://wishbone-interconnect.readthedocs.io/en/latest/01_introduction.html
 
+
 ## Process Flow
+1. Install Vivado
+> [!NOTE]
+> This project was made using Vivado 2019.2, please use a newer version to access the project
+2. In Vivado, open the project at [NPU_Userspace/NPU_Userspace.xpr](NPU_Userspace/NPU_Userspace.xpr)
+3. Ensure `Toplevel.v` is selected as the toplevel design file and `Toplevel_tb.v` is selected as the toplevel simulation file.
+4. In the left panel, right click `Simulation` and select `Run Simulation`
 
 
 ## Userspace Documentation
@@ -42,6 +49,7 @@ The Toplevel file contains the connections for all modules. This toplevel can be
 - Variable output timing set INITIAL_CLKDIV in header found [here](NPU_Userspace/NPU_Userspace.srcs/sources_1/imports/SD_Card_Interface_Module/sdspi.v)
 - Changed acknowledge timing to work with DMA module
 - Testbench found [here](NPU_Userspace/NPU_Userspace.srcs/sim_1/new/DMA_SD_tb.v)
+
 
 ## TODOs
 - [] Complete Synaptic Module
