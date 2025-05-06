@@ -17,25 +17,25 @@ NeuroProcessor Userspace
 
 ## Toplevel
 The Toplevel file contains the connections for all modules. This toplevel can be directly inserted into the caravel user project wrapper with wire names directly passed through.
-- Testbench found in simulation folder
+- Testbench found [here](NPU_Userspace/NPU_Userspace.srcs/sim_1/new/TopLevel_tb.v)
 
 ### Memory Module - Base Address = 0x30000000
 - The src files should be in bram_wb/ folder
 - The wait time for wb3/wb4 interfaces is currently 1 cycle since the memory IP has a delay of 2 cycles on reads
       Should be a way to bring the read delay down to 1
       May need to change IP block for that
-- Testbench found in simulation folder
+- Testbenches found [here](NPU_Userspace/NPU_Userspace.srcs/sim_1/imports/Memory/tb_memory_intf.v) and [here](NPU_Userspace/NPU_Userspace.srcs/sim_1/new/DMA_MemFull_tb.v)
 
 ### DMA Module - Base Address = 0x30400000
 - Altered from https://github.com/ZipCPU/zipcpu/tree/master/rtl/zipdma
 - Changed peripheral side to work with Wishbone B3 instead of Wishbone B4
-- Testbench found in simulation folder
+- Testbenches found [here](NPU_Userspace/NPU_Userspace.srcs/sim_1/new/DMA_SD_tb.v) and [here](NPU_Userspace/NPU_Userspace.srcs/sim_1/new/DMA_LUT_tb.v)
 
 ### LUT Module - Base Address = 0x30500000
 - Designed from scratch.
 - Operates on 32-bit floating point numbers
 - Some FP operations based on https://github.com/nishthaparashar/Floating-Point-ALU-in-Verilog/tree/master/ALU
-- Testbench found in simulation folder
+- Testbench found [here](NPU_Userspace/NPU_Userspace.srcs/sim_1/new/DMA_LUT_tb.v)
 ![LUT Addresses](doc/LUT_Address.PNG)
 
 ### Synaptic Module - Base Address = 0x30600000
@@ -46,7 +46,7 @@ The Toplevel file contains the connections for all modules. This toplevel can be
 - Full documentation found [here](doc/sdspi.pdf)
 - Variable output timing set INITIAL_CLKDIV in header found [here](NPU_Userspace/NPU_Userspace.srcs/sources_1/imports/SD_Card_Interface_Module/sdspi.v)
 - Changed acknowledge timing to work with DMA module
-- Testbench found in simulation folder
+- Testbench found [here](NPU_Userspace/NPU_Userspace.srcs/sim_1/new/DMA_SD_tb.v)
 
   
 
