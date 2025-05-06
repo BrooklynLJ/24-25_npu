@@ -1,11 +1,10 @@
 # 24-25_npu
 NeuroProcessor Userspace
 
-> [!NOTE]
-> Helpful Documentation:
-> Userspace toplevel pulled from https://github.com/efabless/caravel/blob/main/verilog/rtl/__user_project_wrapper.v
-> Wishbone B4 https://cdn.opencores.org/downloads/wbspec_b4.pdf
-> Wishbone B3 https://wishbone-interconnect.readthedocs.io/en/latest/01_introduction.html
+### Helpful Documentation:
+- Userspace toplevel pulled from https://github.com/efabless/caravel/blob/main/verilog/rtl/__user_project_wrapper.v
+- Wishbone B4 https://cdn.opencores.org/downloads/wbspec_b4.pdf
+- Wishbone B3 https://wishbone-interconnect.readthedocs.io/en/latest/01_introduction.html
 
 ## Process Flow
 
