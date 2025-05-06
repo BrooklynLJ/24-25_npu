@@ -1,8 +1,7 @@
 # 24-25_npu
 NeuroProcessor Userspace
 
-
-# Current TODOs
+### TODOs
 - Complete Synaptic Module
 - Ensure interrupts function correctly
 
