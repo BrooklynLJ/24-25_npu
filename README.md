@@ -16,7 +16,7 @@ NeuroProcessor Userspace
 4. In the left panel, right click `Simulation` and select `Run Simulation`
 
 
-## Userspace Documentation
+## Userspace Explaination
 ### Toplevel
 The Toplevel file contains the connections for all modules. This toplevel can be directly inserted into the caravel user project wrapper with wire names directly passed through.
 - Testbench found [here](NPU_Userspace/NPU_Userspace.srcs/sim_1/new/TopLevel_tb.v)
