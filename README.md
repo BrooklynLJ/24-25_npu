@@ -43,7 +43,7 @@ The Toplevel file contains the connections for all modules. This toplevel can be
 - Changed acknowledge timing to work with DMA module
 - Testbench found [here](NPU_Userspace/NPU_Userspace.srcs/sim_1/new/DMA_SD_tb.v)
 
-### TODOs
+## TODOs
 - [] Complete Synaptic Module
 - [] Ensure interrupts function correctly
 - [] Complete documentation
