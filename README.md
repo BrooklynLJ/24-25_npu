@@ -1,20 +1,17 @@
 # 24-25_npu
 NeuroProcessor Userspace
 
-### TODOs
-- Complete Synaptic Module
-- Ensure interrupts function correctly
+> [!NOTE]
+> Helpful Documentation:
+> Userspace toplevel pulled from https://github.com/efabless/caravel/blob/main/verilog/rtl/__user_project_wrapper.v
+> Wishbone B4 https://cdn.opencores.org/downloads/wbspec_b4.pdf
+> Wishbone B3 https://wishbone-interconnect.readthedocs.io/en/latest/01_introduction.html
+
+## Process Flow
 
 
-# Helpful Documentation
-- Userspace toplevel pulled from https://github.com/efabless/caravel/blob/main/verilog/rtl/__user_project_wrapper.v
-- Wishbone B4 https://cdn.opencores.org/downloads/wbspec_b4.pdf
-- Wishbone B3 https://wishbone-interconnect.readthedocs.io/en/latest/01_introduction.html
-
-
-# User Space Documentation
-
-## Toplevel
+## Userspace Documentation
+### Toplevel
 The Toplevel file contains the connections for all modules. This toplevel can be directly inserted into the caravel user project wrapper with wire names directly passed through.
 - Testbench found [here](NPU_Userspace/NPU_Userspace.srcs/sim_1/new/TopLevel_tb.v)
 
@@ -47,6 +44,7 @@ The Toplevel file contains the connections for all modules. This toplevel can be
 - Changed acknowledge timing to work with DMA module
 - Testbench found [here](NPU_Userspace/NPU_Userspace.srcs/sim_1/new/DMA_SD_tb.v)
 
-  
-
-
+### TODOs
+- [] Complete Synaptic Module
+- [] Ensure interrupts function correctly
+- [] Complete documentation
