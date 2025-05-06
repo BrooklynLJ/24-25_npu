@@ -1,5 +1,7 @@
 # 24-25_npu
 NeuroProcessor Userspace
+> [!TIP]
+> If multiple people will be working together on this repo, ensure the same version of Vivado is used to prevent incompatibility issues. We recommend using Vivado 2019.2 or newer.
 
 ### Helpful Links:
 - Userspace toplevel pulled from https://github.com/efabless/caravel/blob/main/verilog/rtl/__user_project_wrapper.v
