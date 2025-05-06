@@ -10,7 +10,7 @@ NeuroProcessor Userspace
 ## Process Flow
 1. Install Vivado
 > [!NOTE]
-> This project was made using Vivado 2019.2, please use a newer version to access the project
+> This project was made using Vivado 2019.2, please use this or a newer version to access the project
 2. In Vivado, open the project at [NPU_Userspace/NPU_Userspace.xpr](NPU_Userspace/NPU_Userspace.xpr)
 3. Ensure `Toplevel.v` is selected as the toplevel design file and `Toplevel_tb.v` is selected as the toplevel simulation file.
 4. In the left panel, right click `Simulation` and select `Run Simulation`
