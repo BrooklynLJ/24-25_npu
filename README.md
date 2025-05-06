@@ -1,5 +1,5 @@
 # 24-25_npu
-NeuroProcessor Userspace
+This repo contains a project that can slot into the Efabless Caravel user space as a hardware accelerator and I/O manager. This user space is specifically meant to accelerate neuron calculations using the lookup table method described [here](https://www.sciencedirect.com/science/article/abs/pii/S0165027018303017).
 > [!TIP]
 > If multiple people will be working together on this repo, ensure the same version of Vivado is used to prevent incompatibility issues. We recommend using Vivado 2019.2 or newer.
 
